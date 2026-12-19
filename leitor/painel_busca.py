@@ -67,7 +67,7 @@ class TrabalhoBusca(QThread):
         try:
             doc = pymupdf.open(stream=self._dados, filetype="pdf")
         except Exception as erro:  # noqa: BLE001
-            self.erro = tr("Não foi possível preparar o documento para a busca:\n{erro}").format(erro=erro)
+            self.erro = tr("Não consegui preparar o documento para a busca:\n{erro}").format(erro=erro)
             return
         self._dados = b""
         try:
@@ -84,7 +84,7 @@ class TrabalhoBusca(QThread):
             return
         except Exception as erro:  # noqa: BLE001
             log.exception("Falha ao preparar a busca")
-            self.erro = tr("Não foi possível ler o texto do documento:\n{erro}").format(erro=erro)
+            self.erro = tr("Não consegui ler o texto do documento:\n{erro}").format(erro=erro)
             return
         finally:
             doc.close()
@@ -320,7 +320,7 @@ class PainelBusca(QDockWidget):
         try:
             dados = self.documento.copia_para_busca()
         except Exception as erro:  # noqa: BLE001
-            self._mostrar_mensagem(tr("Não foi possível preparar a busca: {v}").format(v=html.escape(str(erro))))
+            self._mostrar_mensagem(tr("Não consegui preparar a busca: {v}").format(v=html.escape(str(erro))))
             return
         trabalho = TrabalhoBusca(dados, self.documento.versao_paginas, self)
         trabalho.progresso.connect(self._progresso)

@@ -365,7 +365,7 @@ class Documento:
         except Exception as erro:
             log.exception("Falha em: %s", descricao)
             self._restaurar(antes)
-            raise ErroDocumento(tr("Não foi possível concluir: {descricao}.\n{erro}").format(descricao=descricao, erro=erro)) from erro
+            raise ErroDocumento(tr("Não consegui concluir: {descricao}.\n{erro}").format(descricao=descricao, erro=erro)) from erro
         self._desfazer.append((descricao, antes, self._id, so_marcadores))
         self._refazer.clear()
         self._podar_historico()

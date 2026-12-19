@@ -56,7 +56,7 @@ class TrabalhoIndice(QThread):
         try:
             doc = pymupdf.open(stream=self._dados, filetype="pdf")
         except Exception as erro:  # noqa: BLE001
-            self.erro = tr("Não foi possível ler o documento:\n{erro}").format(erro=erro)
+            self.erro = tr("Não consegui ler o documento:\n{erro}").format(erro=erro)
             return
         self._dados = b""
         try:
@@ -68,7 +68,7 @@ class TrabalhoIndice(QThread):
             pass
         except Exception as erro:  # noqa: BLE001
             log.exception("Falha no índice automático")
-            self.erro = tr("Não foi possível criar o índice:\n{erro}").format(erro=erro)
+            self.erro = tr("Não consegui criar o índice:\n{erro}").format(erro=erro)
         finally:
             doc.close()
 

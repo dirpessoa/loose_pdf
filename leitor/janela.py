@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QDockWidget,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -209,13 +210,35 @@ class TelaInicial(QWidget):
         titulo.setStyleSheet("font-size: 26px; font-weight: 600;")
         dica = QLabel(tr("Abra um PDF ou arraste um arquivo para esta janela."))
         dica.setStyleSheet("color: #555; font-size: 14px;")
+        # Boas-vindas: só na primeira vez que o programa abre (depois a tela fica só com o essencial).
+        texto_boas_vindas = QLabel(tr("Bem-vindo! O {NOME} lê, anota, preenche e organiza PDFs sem internet: nenhum "
+                                     "arquivo sai do seu computador.\nSe é a primeira vez, comece pelo guia rápido "
+                                     "(também em Ajuda > Guia rápido, ou F1).").format(NOME=NOME))
+        texto_boas_vindas.setWordWrap(True)
+        texto_boas_vindas.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        texto_boas_vindas.setStyleSheet("color: #444; font-size: 13px; background: transparent; border: none;")
+        # a moldura fica num quadro à parte: com o espaço interno no layout, a altura acompanha as linhas
+        self.boas_vindas = QFrame()
+        self.boas_vindas.setObjectName("boasVindas")
+        self.boas_vindas.setStyleSheet("QFrame#boasVindas { background: #FFF4E8; border: 1px solid #F5C08A;"
+                                       " border-radius: 6px; }")
+        self.boas_vindas.setFixedWidth(540)
+        dentro = QVBoxLayout(self.boas_vindas)
+        dentro.setContentsMargins(12, 10, 12, 10)
+        dentro.addWidget(texto_boas_vindas)
+        primeira_vez = not bool(janela.config.value("geral/boas_vindas_vistas", False, type=bool))
+        self.boas_vindas.setVisible(primeira_vez)
+        if primeira_vez:
+            janela.config.setValue("geral/boas_vindas_vistas", True)
         botao_abrir = QPushButton(tr("Abrir PDF..."))
         botao_unir = QPushButton(tr("Unir PDFs..."))
-        for b in (botao_abrir, botao_unir):
+        botao_guia = QPushButton(tr("Guia rápido"))
+        for b in (botao_abrir, botao_unir, botao_guia):
             b.setMinimumHeight(34)
             b.setMinimumWidth(150)
         botao_abrir.clicked.connect(lambda: janela.abrir())
         botao_unir.clicked.connect(janela.unir)
+        botao_guia.clicked.connect(janela._mostrar_guia)
         self.recentes = QListWidget()
         self.recentes.setMaximumWidth(520)
         self.recentes.setMaximumHeight(200)
@@ -226,11 +249,14 @@ class TelaInicial(QWidget):
         botoes.addStretch()
         botoes.addWidget(botao_abrir)
         botoes.addWidget(botao_unir)
+        botoes.addWidget(botao_guia)
         botoes.addStretch()
         coluna = QVBoxLayout(self)
         coluna.addStretch(2)
         for w in (titulo, dica):
             coluna.addWidget(w, 0, Qt.AlignmentFlag.AlignHCenter)
+        coluna.addSpacing(12)
+        coluna.addWidget(self.boas_vindas, 0, Qt.AlignmentFlag.AlignHCenter)
         coluna.addSpacing(16)
         coluna.addLayout(botoes)
         coluna.addSpacing(24)
@@ -768,6 +794,7 @@ class Janela(QMainWindow):
             for acao in (self.a_ler_voz, self.a_parar_voz):
                 acao.setToolTip(tr("A leitura em voz alta usa as vozes do Windows e só funciona no Windows."))
                 acao.setStatusTip(acao.toolTip())
+        self.a_guia = self._acao(tr("&Guia rápido"), self._mostrar_guia, "F1")
         self.a_atalhos = self._acao(tr("&Atalhos do teclado"), self._mostrar_atalhos)
         self.a_sobre = self._acao(tr("&Sobre o {NOME}").format(NOME=NOME), self._sobre)
 
@@ -1017,6 +1044,7 @@ class Janela(QMainWindow):
                            self.a_busca_painel, self.a_diferencas_painel])
 
         ajuda = barra.addMenu(tr("Aj&uda"))
+        ajuda.addAction(self.a_guia)
         ajuda.addAction(self.a_atalhos)
         ajuda.addMenu(self._menu_idioma())
         ajuda.addSeparator()
@@ -2449,8 +2477,13 @@ class Janela(QMainWindow):
     def _atualizar_recentes(self) -> None:
         lista = self._recentes()
         self.menu_recentes.clear()
+        nomes = [Path(c).name.lower() for c in lista]
         for caminho in lista:
-            self.menu_recentes.addAction(Path(caminho).name, lambda c=caminho: self.abrir(c)).setToolTip(caminho)
+            texto = Path(caminho).name
+            if nomes.count(texto.lower()) > 1:  # dois "relatorio.pdf": mostra também a pasta de cada um
+                texto = f"{texto}   ({Path(caminho).parent.name or Path(caminho).parent})"
+            self.menu_recentes.addAction(texto.replace("&", "&&"), lambda c=caminho: self.abrir(c)).setToolTip(caminho)
+        self.menu_recentes.setToolTipsVisible(True)
         self.menu_recentes.setEnabled(bool(lista))
         self.tela_inicial.mostrar_recentes(lista)
 
@@ -3311,11 +3344,16 @@ class Janela(QMainWindow):
         self.config.setValue("janela/miniaturas", self.a_miniaturas.isChecked())
         evento.accept()
 
+    def _mostrar_guia(self) -> None:
+        from leitor.ajuda import DialogoGuia
+
+        DialogoGuia(self).exec()
+
     def _mostrar_atalhos(self) -> None:
         QMessageBox.information(
             self,
             tr("Atalhos do teclado"),
-            tr("Ctrl+O  abrir (cada documento abre numa aba)\nCtrl+S  salvar\nCtrl+Shift+S  salvar como\nCtrl+W  fechar o documento (a aba)\nCtrl+Tab / Ctrl+Shift+Tab  próxima aba / aba anterior\nClique com o botão do meio numa aba  fechar a aba\n\nCtrl+Z  desfazer\nCtrl+Y  refazer\nCtrl+C  copiar o texto selecionado\nCtrl+F  buscar\nCtrl+Shift+F  busca inteligente (variações, sinônimos e assunto)\nEnter / Shift+Enter  próximo / anterior na busca\nEsc  fechar a busca ou limpar a seleção\n\nCtrl + roda do mouse  zoom\nCtrl+0  ajustar à largura\nCtrl+1  tamanho real\nHome / End  primeira / última página\nF4  mostrar ou esconder o painel lateral\nF5  marcadores\nCtrl+B  novo marcador no ponto que está no alto da tela\nAlt+←  voltar ao ponto anterior (depois de seguir um link ou marcador)\nCtrl+P  imprimir\nCtrl+Shift+P  visualizar a impressão\nCtrl+Shift+N  modo noturno\nF11  tela cheia (Esc sai)\nF9  ler em voz alta / pausar / continuar\nShift+F9 ou Esc  parar a leitura\nF7  lista de anotações\n\nFormulários: clique num campo para preencher\nTab / Shift+Tab  próximo / anterior campo de texto\nEnter  confirma o campo (Ctrl+Enter nos de várias linhas)\nEsc  desiste do que digitou no campo\nCtrl+Shift+E  ir para o próximo campo vazio\n\nCtrl+Shift+L / Ctrl+Shift+R  girar à esquerda / direita\nDelete (nas miniaturas)  excluir as páginas escolhidas\n\nCtrl+Shift+O  ler o texto da página (OCR)\nF6  mostrar ou esconder o painel de texto reconhecido"),
+            tr("F1  guia rápido\n\nCtrl+O  abrir (cada documento abre numa aba)\nCtrl+S  salvar\nCtrl+Shift+S  salvar como\nCtrl+W  fechar o documento (a aba)\nCtrl+Tab / Ctrl+Shift+Tab  próxima aba / aba anterior\nClique com o botão do meio numa aba  fechar a aba\n\nCtrl+Z  desfazer\nCtrl+Y  refazer\nCtrl+C  copiar o texto selecionado\nCtrl+F  buscar\nCtrl+Shift+F  busca inteligente (variações, sinônimos e assunto)\nEnter / Shift+Enter  próximo / anterior na busca\nEsc  fechar a busca ou limpar a seleção\n\nCtrl + roda do mouse  zoom\nCtrl+0  ajustar à largura\nCtrl+1  tamanho real\nHome / End  primeira / última página\nF4  mostrar ou esconder o painel lateral\nF5  marcadores\nCtrl+B  novo marcador no ponto que está no alto da tela\nAlt+←  voltar ao ponto anterior (depois de seguir um link ou marcador)\nCtrl+P  imprimir\nCtrl+Shift+P  visualizar a impressão\nCtrl+Shift+N  modo noturno\nF11  tela cheia (Esc sai)\nF9  ler em voz alta / pausar / continuar\nShift+F9 ou Esc  parar a leitura\nF7  lista de anotações\n\nFormulários: clique num campo para preencher\nTab / Shift+Tab  próximo / anterior campo de texto\nEnter  confirma o campo (Ctrl+Enter nos de várias linhas)\nEsc  desiste do que digitou no campo\nCtrl+Shift+E  ir para o próximo campo vazio\n\nCtrl+Shift+L / Ctrl+Shift+R  girar à esquerda / direita\nDelete (nas miniaturas)  excluir as páginas escolhidas\n\nCtrl+Shift+O  ler o texto da página (OCR)\nF6  mostrar ou esconder o painel de texto reconhecido"),
         )
 
     def _sobre(self) -> None:

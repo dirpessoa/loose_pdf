@@ -106,12 +106,12 @@ class TrabalhoOCR(QThread):
             return
         except Exception as erro:  # noqa: BLE001
             log.exception("Falha ao carregar o OCR")
-            self._falhar(tr("Não foi possível carregar o OCR:\n{erro}").format(erro=erro))
+            self._falhar(tr("Não consegui carregar o OCR:\n{erro}").format(erro=erro))
             return
         try:
             doc = pymupdf.open(stream=self._dados, filetype="pdf")
         except Exception as erro:  # noqa: BLE001
-            self._falhar(tr("Não foi possível preparar o documento para o OCR:\n{erro}").format(erro=erro))
+            self._falhar(tr("Não consegui preparar o documento para o OCR:\n{erro}").format(erro=erro))
             return
         self._dados = b""  # libera a memória da cópia
         cache = CacheOCR()
@@ -148,7 +148,7 @@ class TrabalhoOCR(QThread):
             pass
         except Exception as erro:  # noqa: BLE001
             log.exception("Falha no OCR")
-            self._falhar(tr("Falha ao ler o texto:\n{erro}").format(erro=erro))
+            self._falhar(tr("Não consegui ler o texto:\n{erro}").format(erro=erro))
         finally:
             self.dispositivo = getattr(motor, "dispositivo", "")
             self.aviso_dispositivo = getattr(motor, "aviso_dispositivo", "")
@@ -208,12 +208,12 @@ class TrabalhoIA(QThread):
             return
         except Exception as erro:  # noqa: BLE001
             log.exception("Falha ao carregar o modelo de IA")
-            self._falhar(tr("Não foi possível carregar a IA:\n{erro}").format(erro=erro))
+            self._falhar(tr("Não consegui carregar a IA:\n{erro}").format(erro=erro))
             return
         try:
             doc = pymupdf.open(stream=self._dados, filetype="pdf")
         except Exception as erro:  # noqa: BLE001
-            self._falhar(tr("Não foi possível preparar o documento para a IA:\n{erro}").format(erro=erro))
+            self._falhar(tr("Não consegui preparar o documento para a IA:\n{erro}").format(erro=erro))
             return
         self._dados = b""
         cache = CacheIA()
@@ -248,7 +248,7 @@ class TrabalhoIA(QThread):
             pass
         except Exception as erro:  # noqa: BLE001
             log.exception("Falha na conversão com IA")
-            self._falhar(tr("Falha ao converter com a IA:\n{erro}").format(erro=erro))
+            self._falhar(tr("Não consegui converter com a IA:\n{erro}").format(erro=erro))
         finally:
             self.dispositivo = getattr(motor, "dispositivo", "")
             doc.close()

@@ -214,7 +214,7 @@ class TrabalhoExportarTexto(QThread):
         try:
             doc = pymupdf.open(stream=self._dados, filetype="pdf")
         except Exception as erro:  # noqa: BLE001
-            self.erro = tr("Não foi possível ler o documento:\n{erro}").format(erro=erro)
+            self.erro = tr("Não consegui ler o documento:\n{erro}").format(erro=erro)
             return
         self._dados = b""
         try:

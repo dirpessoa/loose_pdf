@@ -59,6 +59,8 @@ Versão 0.10: **português e inglês**. O programa e o Compilador seguem o idiom
 **Ajuda > Idioma / Language** (vale na próxima abertura). Veja "Idioma".
 Versão 0.11: **código aberto** (licença GNU AGPL). A tela **Ajuda > Sobre** mostra a licença, o endereço do
 código e as licenças de terceiros; o Compilador ganhou o botão **Sobre**. Veja "Licença".
+Versão 0.12: **Ajuda > Guia rápido (F1)** com as tarefas principais; boas-vindas na tela inicial na primeira
+vez; em "Abrir recente", arquivos com o mesmo nome mostram também a pasta.
 
 ## O que ele faz
 
