@@ -9,7 +9,8 @@
 # 2. Monta e testa a pasta do programa com o gerar_pacote.ps1 (o mesmo Python oficial e as mesmas
 #    bibliotecas conferidas do pacote ZIP).
 # 3. Junta o manifesto (empacotar\msix\AppxManifest.xml) e os ícones da loja.
-# 4. Cria o pacotes\LoosePDF_<versão>_x64.msix: é este que vai para o Partner Center. Ele vai sem
+# 4. Cria o LoosePDF_<versão>_x64.msix em %LOCALAPPDATA%\LoosePDF\pacote\loja (fora do Google Drive,
+#    que recusa pacotes .msix): é este que vai para o Partner Center. Ele vai sem
 #    assinatura: a loja assina com o certificado dela.
 # 5. Com -Testar: cria também uma cópia assinada com um certificado de teste, que só vale neste
 #    computador, e instala, para testar como se tivesse vindo da loja. Pede a permissão de
@@ -25,7 +26,7 @@ $Base      = Join-Path $env:LOCALAPPDATA 'LoosePDF'
 $Trabalho  = Join-Path $Base 'pacote'
 $Montagem  = Join-Path $Trabalho 'montagem'
 $Camada    = Join-Path $Trabalho 'msix'          # a pasta que vira o .msix
-$Saida     = Join-Path $Projeto 'pacotes'
+$Saida     = Join-Path $Trabalho 'loja'         # fora do Google Drive: ele não aceita arquivos .msix
 $PastaMsix = Join-Path $PSScriptRoot 'msix'
 
 # Arquivos do pacote ZIP que não servem no pacote da loja (a loja instala e desinstala sozinha).

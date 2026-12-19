@@ -489,7 +489,8 @@ no computador pessoal, e enviado no Partner Center.
   1. confere a assinatura da Microsoft nas ferramentas do SDK (MakeAppx, MakePri, SignTool);
   2. monta e testa o programa do mesmo jeito que o pacote ZIP (Python oficial e bibliotecas conferidas);
   3. junta o manifesto (`empacotar\msix\AppxManifest.xml`) e os ícones (`empacotar\msix\Assets`);
-  4. cria **`pacotes\LoosePDF_<versão>_x64.msix`**: é este que vai para a loja (sem assinatura: a loja
+  4. cria **`LoosePDF_<versão>_x64.msix`** em `%LOCALAPPDATA%\LoosePDF\pacote\loja` (fora do Google Drive,
+     que não aceita arquivos .msix; a pasta abre sozinha no fim): é este que vai para a loja (sem assinatura: a loja
      assina com o certificado dela);
   5. cria também a cópia **`..._teste.msix`**, assinada com um certificado de teste que só vale neste
      computador, e instala. Na primeira vez, pede permissão de administrador para o Windows confiar
