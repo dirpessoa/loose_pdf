@@ -38,10 +38,10 @@ function Etapa($numero, $texto) {
     Write-Host "[$numero/5] $texto" -ForegroundColor Cyan
 }
 
-function Falhar($texto) {
+function Falhar($texto, $final = 'O pacote da loja não foi criado.') {
     Write-Host ''
     Write-Host $texto -ForegroundColor Red
-    Write-Host 'O pacote da loja não foi criado.' -ForegroundColor Red
+    Write-Host $final -ForegroundColor Red
     exit 1
 }
 
@@ -57,6 +57,7 @@ function Conferir-Microsoft([string]$arquivo) {
 # A identidade reservada no Partner Center, lida do próprio manifesto (um lugar só para mudar).
 [xml]$manifestoXml = Get-Content -LiteralPath (Join-Path $PastaMsix 'AppxManifest.xml') -Raw -Encoding UTF8
 $Editor = $manifestoXml.Package.Identity.Publisher
+$NomePacote = $manifestoXml.Package.Identity.Name
 
 $Versao = '0'
 $linhaVersao = Get-Content (Join-Path $Projeto 'leitor\__init__.py') -ErrorAction SilentlyContinue |
@@ -178,7 +179,7 @@ if (-not $certificado) {
 $Teste = Join-Path $Saida "LoosePDF_$($Versao4)_x64_teste.msix"
 Copy-Item -LiteralPath $Msix -Destination $Teste -Force
 & $SignTool sign /fd SHA256 /sha1 $certificado.Thumbprint /s My $Teste | Out-Host
-if ($LASTEXITCODE -ne 0) { Falhar 'Não consegui assinar a cópia de teste.' }
+if ($LASTEXITCODE -ne 0) { Falhar 'Não consegui assinar a cópia de teste.' "O pacote da loja foi criado ($Msix); só a cópia de teste não foi feita." }
 
 # O Windows só instala o pacote se confiar no certificado: ele vai para "Pessoas Confiáveis" do
 # computador (pede permissão de administrador). A chave privada fica só no seu usuário.
@@ -190,12 +191,25 @@ if (-not $confiavel) {
     $comando = "Import-Certificate -FilePath '$cer' -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null"
     Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command', $comando
     $confiavel = Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object { $_.Thumbprint -eq $certificado.Thumbprint }
-    if (-not $confiavel) { Falhar 'O certificado de teste não foi aceito (a permissão foi negada?). A cópia de teste não foi instalada.' }
+    if (-not $confiavel) {
+        Falhar 'O certificado de teste não foi aceito (a permissão foi negada?).' `
+            "O pacote da loja foi criado ($Msix); só a cópia de teste não foi instalada."
+    }
+}
+# Uma cópia de teste anterior com a mesma versão (mas montada de novo) bloqueia a instalação: sai antes.
+# Só sai a cópia de teste (instalada por fora da loja); uma instalação feita pela loja fica.
+$anterior = Get-AppxPackage -Name $NomePacote -ErrorAction SilentlyContinue | Where-Object { $_.SignatureKind -eq 'Developer' }
+foreach ($pacoteAnterior in @($anterior)) {
+    if ($pacoteAnterior) {
+        Write-Host "Tirando a cópia de teste anterior ($($pacoteAnterior.Version))..."
+        Remove-AppxPackage -Package $pacoteAnterior.PackageFullName -ErrorAction SilentlyContinue
+    }
 }
 try {
     Add-AppxPackage -Path $Teste -ForceUpdateFromAnyVersion -ErrorAction Stop
 } catch {
-    Falhar "O Windows não instalou a cópia de teste: $($_.Exception.Message)"
+    Falhar "O Windows não instalou a cópia de teste: $($_.Exception.Message)" `
+        "O pacote da loja foi criado ($Msix); só a cópia de teste não foi instalada."
 }
 Write-Host ''
 Write-Host 'Cópia de teste instalada. Procure "LoosePDF" e "LoosePDF - Compilador" no menu Iniciar.' -ForegroundColor Green
