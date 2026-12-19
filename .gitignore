@@ -1,0 +1,15 @@
+# Gerados ao usar o programa
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+pacotes/
+
+# Modelos grandes: não cabem no GitHub (limite de 100 MB por arquivo) ou são baixados pelo baixar_ia.bat.
+# O pacote em ZIP (gerar_pacote.bat) leva os modelos de busca; veja modelos/busca/LEIA-ME.txt.
+modelos/busca/*.onnx
+modelos/docling/
+
+# Ícones antigos (não são deste projeto)
+1923846.png
+super_pdfreader.ico

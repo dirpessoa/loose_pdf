@@ -1,0 +1,42 @@
+﻿LICENÇAS
+========
+
+O Loose PDF
+-----------
+- Copyright (C) 2026 Diego Pessoa.
+- É software livre, com a licença GNU AGPL versão 3 ou posterior (AGPL-3.0-or-later).
+  Texto: LICENSE (na pasta do programa). Também aparece em Ajuda > Sobre.
+- Vem SEM NENHUMA GARANTIA.
+- Código-fonte: https://github.com/dirpessoa/loose_pdf
+  O código também vai inteiro, legível, neste pacote (pasta "leitor", em Python).
+
+O Loose PDF usa programas e modelos de outras pessoas. Cada um tem a sua licença,
+que vai junto neste pacote:
+
+Programas
+---------
+- Python (Python Software Foundation): licença PSF.
+  Texto: python\LICENSE.txt
+- PyMuPDF e MuPDF (Artifex), que desenham e editam os PDFs: licença AGPL-3.0.
+  Texto: python\Lib\site-packages\pymupdf-*.dist-info\COPYING
+  Por isso o Loose PDF também usa a AGPL e tem o código aberto (veja acima).
+- Qt e PySide6 (The Qt Company), a parte das janelas: licença LGPL-3.0.
+  Textos: python\Lib\site-packages\pyside6_essentials-*.dist-info e shiboken6-*.dist-info
+  As bibliotecas do Qt ficam em arquivos separados (DLLs) e podem ser trocadas
+  por outras versões, como a LGPL permite.
+- ONNX Runtime e DirectML (Microsoft), que rodam os modelos: licença MIT.
+  Textos: python\Lib\site-packages\onnxruntime\LICENSE e ThirdPartyNotices.txt
+- NumPy: licença BSD. protobuf: BSD-3. flatbuffers: Apache-2.0. packaging:
+  Apache-2.0 ou BSD. sympy e mpmath: BSD. snowballstemmer: BSD.
+  Textos: na pasta *.dist-info de cada um, em python\Lib\site-packages
+- Bibliotecas do Visual C++ (Microsoft), na pasta python: redistribuíveis da
+  Microsoft, que vêm junto com o PySide6.
+
+Modelos e dicionários
+---------------------
+- OCR: PP-OCRv6 (PaddleOCR, Baidu), licença Apache-2.0.
+  Texto e origem: modelos\LICENSE-Apache-2.0.txt e modelos\LEIA-ME.txt
+- Busca por significado: multilingual-e5-small (Microsoft), licença MIT.
+  Texto: modelos\busca\LICENCA-e5-MIT.txt
+- Dicionário de sinônimos VERO: textos e origem em modelos\busca
+  (LEIA-ME.txt, VERO-README_pt_BR.txt e as licenças LGPL/GPL que estão lá).

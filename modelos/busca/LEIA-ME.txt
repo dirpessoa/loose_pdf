@@ -1,0 +1,70 @@
+Arquivos da busca inteligente do Loose PDF
+===============================================
+
+O que são
+---------
+- multilingual-e5-small-int8.onnx : modelo de significado. Transforma cada frase
+                                    em 384 números; frases com sentido parecido
+                                    ficam com números parecidos (busca por assunto).
+- e5-tokenizer.json               : vocabulário do modelo (como as palavras são
+                                    quebradas em pedaços antes de entrar nele).
+- th_pt_BR.dat                    : dicionário de sinônimos em português
+                                    (cerca de 26 mil palavras).
+
+O programa confere a impressão digital (SHA-256) de cada arquivo antes de usar.
+Se algum for trocado ou corrompido, a parte correspondente da busca não carrega
+e o programa avisa.
+
+SHA-256 esperados:
+f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193  multilingual-e5-small-int8.onnx
+0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39  e5-tokenizer.json
+0dae83c0b75e53837ef220431da049c716fa954f99fb77578eebf4e93d261af0  th_pt_BR.dat
+
+
+Modelo de significado (multilingual-e5-small)
+---------------------------------------------
+- Modelo original: intfloat/multilingual-e5-small (Liang Wang e outros,
+  Microsoft), publicado com licença MIT. Entende mais de 90 línguas,
+  entre elas o português.
+- Versão em ONNX com pesos de 8 bits (menor e mais rápida no processador):
+  Xenova/multilingual-e5-small, arquivo onnx/model_quantized.onnx.
+- De onde veio o arquivo: pacote "dsh-plugin-discover-model" versão 0.1.0 do
+  npm (publicado em 25/10/2026). A integridade do pacote foi conferida com a
+  assinatura publicada pelo npm:
+    sha512-hGSZDuYn017lyZ12T+PwuzLue1Y/rABIVNMA1H0LvdQHdgVemeQl4a2vQsS5C8HU8vrFEIIkNIjM61hcXsA2ow==
+  O manifesto do pacote lista os mesmos SHA-256 acima para os dois arquivos.
+- Limite: daqui não foi possível comparar direto com o site HuggingFace (onde
+  o modelo é publicado originalmente). Para conferir você mesmo, abra
+  https://huggingface.co/Xenova/multilingual-e5-small/blob/main/onnx/model_quantized.onnx
+  e compare o "SHA256" mostrado na página com o valor acima.
+- Conferência de segurança feita no grafo do modelo: só usa operações padrão
+  do ONNX (domínio ai.onnx, versão 11), não tem dados externos e passa no
+  verificador oficial do ONNX. Um arquivo ONNX é só dados (não executa código).
+- Licença: MIT. O texto está em LICENCA-e5-MIT.txt (do pacote npm, com a nota
+  de atribuição ao modelo original).
+
+
+Dicionário de sinônimos (VERO)
+------------------------------
+- Projeto VERO (Verificador Ortográfico do LibreOffice), de Raimundo Santos
+  Moura e colaboradores. Arquivo th_pt_BR.dat, sem nenhuma alteração.
+- De onde veio: repositório oficial de dicionários do LibreOffice
+  (https://github.com/LibreOffice/dictionaries), pasta pt_BR, na versão do
+  commit c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb (06/11/2026).
+- Licença: o VERO é distribuído sob a LGPL versão 3 e a Mozilla Public
+  License. Aqui ele é usado sob a LGPL versão 3: os textos estão em
+  LICENCA-LGPL-3.0.txt e LICENCA-GPL-3.0.txt (a LGPL completa a GPL). Os avisos
+  originais do projeto estão em VERO-README_pt_BR.txt e VERO-README_en.txt.
+- O arquivo é texto puro e pode ser trocado por uma versão mais nova do mesmo
+  projeto (é preciso atualizar a impressão digital em leitor/busca/sinonimos.py).
+- Como o programa usa o dicionário: só os sinônimos diretos de cada palavra
+  (o primeiro item de cada sentido). A lista completa mistura sentidos muito
+  diferentes e encheria a busca de resultados sem relação.
+
+
+Memória da busca
+----------------
+Os cálculos da busca por significado de cada documento ficam guardados em
+%LOCALAPPDATA%\LoosePDF\busca_cache (até cerca de 300 MB; os mais
+antigos são apagados sozinhos). Para apagar tudo: menu Editar > Apagar a
+memória da busca.

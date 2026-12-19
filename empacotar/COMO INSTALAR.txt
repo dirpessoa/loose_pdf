@@ -1,0 +1,54 @@
+﻿COMO INSTALAR O LOOSE PDF
+=========================
+
+O Loose PDF é um leitor e editor de PDFs que funciona sem internet: nenhum arquivo
+sai do seu computador. Funciona no Windows 10 e 11 (64 bits). Não precisa de
+administrador nem de internet para instalar: tudo o que ele usa já vem neste pacote.
+
+
+1. Desbloqueie o ZIP (antes de extrair)
+---------------------------------------
+Clique com o botão direito no arquivo ZIP > Propriedades. Embaixo, se aparecer
+"Desbloquear", marque e clique em OK.
+Isso evita que o Windows pergunte "Deseja executar este arquivo?" a cada passo.
+
+2. Extraia
+----------
+Botão direito no ZIP > "Extrair tudo..." > Extrair.
+
+3. Instale
+----------
+Na pasta extraída, dê dois cliques em instalar.bat.
+- Se aparecer a tela azul "O Windows protegeu o computador": clique em
+  "Mais informações" e depois em "Executar assim mesmo". Ela aparece porque o
+  programa é caseiro e não tem certificado pago.
+- A instalação copia o programa, testa (uma janela abre e fecha sozinha),
+  cria o atalho "Loose PDF" na Área de Trabalho e no menu Iniciar e põe o
+  programa no "Abrir com" dos PDFs.
+- No fim, ele pergunta se você quer usar o Loose PDF como leitor padrão de PDF.
+
+Depois de instalar, pode apagar o ZIP e a pasta extraída.
+
+
+Para abrir
+----------
+Atalho "Loose PDF" (Área de Trabalho ou menu Iniciar), ou botão direito num PDF >
+Abrir com > Loose PDF.
+
+Para desinstalar
+----------------
+Configurações > Aplicativos > Aplicativos instalados > Loose PDF > Desinstalar.
+Ele pergunta se você quer apagar também as preferências. Seus PDFs não são tocados.
+
+Para atualizar
+--------------
+Instale o ZIP da versão nova do mesmo jeito: ela substitui a anterior e mantém
+as suas preferências.
+
+Se der problema
+---------------
+Na pasta do programa (%LOCALAPPDATA%\Programs\Loose PDF; cole esse endereço na
+barra do Explorador de Arquivos), dê dois cliques em diagnostico.bat e mande o
+arquivo logs\diagnostico.txt para quem te passou o programa.
+
+O manual completo está no LEIA-ME.md (abre no Bloco de Notas).

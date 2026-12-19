@@ -1,0 +1,39 @@
+Modelos de OCR do Loose PDF
+===========================
+
+O que são
+---------
+- ppocrv6_small_det.onnx  : acha as linhas de texto na imagem (PP-OCRv6 small, detecção)
+- ppocrv6_small_rec.onnx  : reconhece o texto de cada linha (PP-OCRv6 small, reconhecimento)
+- ppocrv6_dict.txt        : lista dos 18.708 caracteres que o modelo conhece
+                            (inclui todas as letras acentuadas do português)
+
+O PP-OCRv6 foi lançado pelo PaddleOCR (Baidu) em junho de 2026, versão 3.7.0.
+Um modelo só reconhece 50 línguas, entre elas o português.
+
+De onde vieram
+--------------
+- Modelos originais: PaddlePaddle / PaddleOCR, licença Apache 2.0.
+- Conversão para o formato ONNX: projeto OnnxOCR
+  (https://github.com/jingsongliujing/OnnxOCR), licença Apache 2.0.
+- Arquivos tirados do pacote "onnxocr" versão 4.0.0 do PyPI:
+  onnxocr-4.0.0-py3-none-any.whl
+  SHA-256 71c570a347ec688cd47dbc400c77e9abcbd3f48e497519234e0f5ce575c5845b
+  (o mesmo valor publicado pelo PyPI).
+
+Conferência de segurança
+------------------------
+- Os grafos dos dois modelos foram inspecionados: só usam operações padrão do
+  ONNX (domínio ai.onnx), não têm dados externos e passam no verificador
+  oficial do ONNX. Um arquivo ONNX é só dados (não executa código).
+- O programa confere a impressão digital (SHA-256) de cada arquivo antes de
+  usar. Se algum arquivo for trocado ou corrompido, o OCR não carrega.
+
+SHA-256 esperados:
+d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e  ppocrv6_small_det.onnx
+5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634  ppocrv6_small_rec.onnx
+769e7fa79bb297b5f18d8dbd149e364a45bc61f2b3f574e5ea836f0b261c23a6  ppocrv6_dict.txt
+
+Licença
+-------
+Apache 2.0: o texto completo está em LICENSE-Apache-2.0.txt, nesta pasta.
