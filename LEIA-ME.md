@@ -5,63 +5,7 @@ Leitor e organizador de PDFs que funciona **sem internet**. Nenhum arquivo sai d
 Copyright © 2026 Diego Pessoa. Software livre, com a licença **GNU AGPL versão 3 ou posterior** (arquivo
 `LICENSE`). Vem sem nenhuma garantia. Código-fonte: https://github.com/dirpessoa/loose_pdf. Veja "Licença".
 
-Versão 0.4: agora com marcadores em níveis (o índice do documento), índice automático e página de
-sumário com links. A versão 0.3 trouxe a busca inteligente e o OCR na placa de vídeo.
-
-Versão 0.4.1: o índice automático passou a funcionar também em PDFs salvos do navegador (Chrome, Edge),
-como os guias exportados do Perplexity, em que as fontes não têm nome e o negrito só aparece no desenho.
-
-Versão 0.4.2: os links funcionam dentro do programa (clique numa linha da página de sumário para ir ao
-trecho; Alt+← volta), dá para criar marcador pelo botão direito sobre o texto selecionado e a página de
-sumário pode ser excluída ou trocada por uma nova.
-
-Versão 0.5: vários documentos em abas, comparar duas versões, ler em voz alta, imprimir, modo noturno,
-tela cheia, reabrir onde parou, sublinhar, tachar, cores e caixa de texto, lista de anotações, aviso de PDF
-arriscado, salvar com senha, limpar antes de enviar, tarja de verdade, diminuir o tamanho, exportar páginas
-como imagem e o texto em Markdown. O instalador agora põe o programa no menu Iniciar, no "Abrir com" dos
-PDFs e na lista de aplicativos do Windows (com desinstalador).
-
-Versão 0.6: o programa mudou de nome. O **Super PDFReader** agora se chama **Loose PDF**, com ícone novo
-(a mão "hang loose"). Suas preferências e memórias vêm junto. Também ficou corrigido um caso em que um
-texto reconhecido pelo OCR parecido com código de site (por exemplo `<img ...>`) escondia o resto do
-texto no painel.
-
-Versão 0.6.1: **exportar em Markdown** ficou mais completo: as imagens entram descritas pelo OCR
-inteligente (tipo, texto e destaques) e os títulos saem em níveis, pelos marcadores ou reconhecidos
-automaticamente. O OCR também passou a avisar quando só uma parte de uma linha está em destaque (o botão
-Salvar com moldura vermelha ao lado do Cancelar).
-
-Versão 0.7: **preencher formulários**. Os campos do PDF (texto, caixas de marcar, opções, listas) agora
-aceitam respostas: clique no campo e escreva. Há também um menu **Formulário** para ir ao próximo campo
-vazio, limpar as respostas e fixá-las na página antes de mandar o arquivo.
-
-Versão 0.7.1: **pacote para compartilhar**. O `gerar_pacote.bat` monta um ZIP com o programa, o Python
-oficial e as bibliotecas. Quem recebe instala sem internet e sem Python, e desinstala pela lista de
-aplicativos do Windows (veja "Compartilhar com outras pessoas").
-
-Versão 0.8: **Compilador** (um segundo programa, no menu Iniciar): junta os PDFs de cada subpasta num arquivo
-Markdown, um por subpasta, para o NotebookLM (veja "Compilador: um Markdown por subpasta").
-Versão 0.8.1: o Compilador pode separar os .md em subpastas mais fundas (nível 2, 3...), com o nome de cada
-pasta, e oferece apagar os .md antigos que sobraram.
-Versão 0.8.2: o Compilador pode gravar os .md em pastas, repetindo as subpastas até o nível escolhido (bom para
-fazer um caderno do NotebookLM por pasta).
-Versão 0.9: o Compilador acompanha as ITs. Ele guarda cada PDF compilado, mostra o que mudou desde a última
-compilação (PDF novo, revisão nova pelo número da REV, modificado, apagado), deixa escolher o que converter
-(já vêm marcados os que mudaram) e grava o histórico em "Registro do Compilador.csv". Os PDFs sem mudança não
-são convertidos de novo.
-Versão 0.9.1: o limite de tamanho de cada .md é escolhido na janela (em palavras e/ou em MB); o .md que passa
-é dividido no menor número de partes que ficam abaixo do limite, de tamanhos parecidos ("Nome_parte1.md",
-"Nome_parte2.md"...), com avisos de continuação.
-Versão 0.9.2: a divisão usa o menor número de partes que fica abaixo do limite (antes dividia sempre ao meio).
-Versão 0.9.3: **Visualizar impressão** (Ctrl+Shift+P) e correção dos campos de formulário que "não aceitavam"
-a mudança (o valor antigo voltava) em PDFs feitos no Word e preenchidos em outro programa.
-Versão 0.10: **português e inglês**. O programa e o Compilador seguem o idioma do Windows; para trocar, use
-**Ajuda > Idioma / Language** (vale na próxima abertura). Veja "Idioma".
-Versão 0.11: **código aberto** (licença GNU AGPL). A tela **Ajuda > Sobre** mostra a licença, o endereço do
-código e as licenças de terceiros; o Compilador ganhou o botão **Sobre**. Veja "Licença".
-Versão 0.12: **Ajuda > Guia rápido (F1)** com as tarefas principais; boas-vindas na tela inicial na primeira
-vez; em "Abrir recente", arquivos com o mesmo nome mostram também a pasta.
-Versão 0.13: **pacote da Microsoft Store** (`gerar_msix.bat`). Veja "Pacote da Microsoft Store (MSIX)".
+Versão atual: **0.13**. As novidades de cada versão estão no fim, em "Histórico de versões".
 
 ## O que ele faz
 
@@ -568,7 +512,10 @@ Como o programa funciona instalado pela loja:
   PowerShell que fala com a voz do Windows (e confere o conteúdo dele antes de cada uso).
 - **Preferências** (onde você parou, cores, voz, velocidade): no registro do Windows, em
   `HKEY_CURRENT_USER\Software\LoosePDF`.
-- **Registro de erros:** `logs\loose_pdf.log`. Se algo der errado, é ali que ficam os detalhes.
+- **Registro de erros:** `logs\loose_pdf.log`. Se algo der errado, é ali que ficam os detalhes. Na versão
+  instalada pela Microsoft Store, fica em `%LOCALAPPDATA%\LoosePDF\logs`.
+- **Pacotes montados** (ZIP e Microsoft Store): o ZIP vai para a pasta `pacotes`; o `.msix` da loja, para
+  `%LOCALAPPDATA%\LoosePDF\pacote\loja` (o Google Drive não aceita arquivos .msix).
 
 ## Segurança
 
@@ -601,6 +548,9 @@ Como o programa funciona instalado pela loja:
 5. ~~Instalador próprio para Windows~~ (versão 0.5: menu Iniciar, "Abrir com", lista de aplicativos e
    desinstalador; sem um .exe, de propósito: um instalador .exe sem assinatura digital é bloqueado pelo
    SmartScreen do Windows, e o `instalar.bat` deixa à vista tudo o que é feito)
+6. ~~Compilador para o NotebookLM~~ (versões 0.8 a 0.9.3)
+7. ~~Português e inglês, código aberto (AGPL) e polimento~~ (versões 0.10 a 0.12)
+8. Microsoft Store: ~~pacote MSIX~~ (versão 0.13); falta a página da loja e o envio
 
 ## Para quem for mexer no código
 
@@ -672,3 +622,63 @@ Feito com PyMuPDF (licença AGPL), Qt/PySide6 (licença LGPL), ONNX Runtime com 
 e snowballstemmer (licença BSD), os modelos PP-OCRv6 do PaddleOCR (licença Apache 2.0), o modelo
 multilingual-e5-small (licença MIT) e os sinônimos do VERO/LibreOffice (licença LGPL). Para uso próprio não há
 restrição; se um dia for distribuir o programa, a AGPL exige publicar o código junto.
+
+## Histórico de versões
+
+Versão 0.4: agora com marcadores em níveis (o índice do documento), índice automático e página de
+sumário com links. A versão 0.3 trouxe a busca inteligente e o OCR na placa de vídeo.
+
+Versão 0.4.1: o índice automático passou a funcionar também em PDFs salvos do navegador (Chrome, Edge),
+como os guias exportados do Perplexity, em que as fontes não têm nome e o negrito só aparece no desenho.
+
+Versão 0.4.2: os links funcionam dentro do programa (clique numa linha da página de sumário para ir ao
+trecho; Alt+← volta), dá para criar marcador pelo botão direito sobre o texto selecionado e a página de
+sumário pode ser excluída ou trocada por uma nova.
+
+Versão 0.5: vários documentos em abas, comparar duas versões, ler em voz alta, imprimir, modo noturno,
+tela cheia, reabrir onde parou, sublinhar, tachar, cores e caixa de texto, lista de anotações, aviso de PDF
+arriscado, salvar com senha, limpar antes de enviar, tarja de verdade, diminuir o tamanho, exportar páginas
+como imagem e o texto em Markdown. O instalador agora põe o programa no menu Iniciar, no "Abrir com" dos
+PDFs e na lista de aplicativos do Windows (com desinstalador).
+
+Versão 0.6: o programa mudou de nome. O **Super PDFReader** agora se chama **Loose PDF**, com ícone novo
+(a mão "hang loose"). Suas preferências e memórias vêm junto. Também ficou corrigido um caso em que um
+texto reconhecido pelo OCR parecido com código de site (por exemplo `<img ...>`) escondia o resto do
+texto no painel.
+
+Versão 0.6.1: **exportar em Markdown** ficou mais completo: as imagens entram descritas pelo OCR
+inteligente (tipo, texto e destaques) e os títulos saem em níveis, pelos marcadores ou reconhecidos
+automaticamente. O OCR também passou a avisar quando só uma parte de uma linha está em destaque (o botão
+Salvar com moldura vermelha ao lado do Cancelar).
+
+Versão 0.7: **preencher formulários**. Os campos do PDF (texto, caixas de marcar, opções, listas) agora
+aceitam respostas: clique no campo e escreva. Há também um menu **Formulário** para ir ao próximo campo
+vazio, limpar as respostas e fixá-las na página antes de mandar o arquivo.
+
+Versão 0.7.1: **pacote para compartilhar**. O `gerar_pacote.bat` monta um ZIP com o programa, o Python
+oficial e as bibliotecas. Quem recebe instala sem internet e sem Python, e desinstala pela lista de
+aplicativos do Windows (veja "Compartilhar com outras pessoas").
+
+Versão 0.8: **Compilador** (um segundo programa, no menu Iniciar): junta os PDFs de cada subpasta num arquivo
+Markdown, um por subpasta, para o NotebookLM (veja "Compilador: um Markdown por subpasta").
+Versão 0.8.1: o Compilador pode separar os .md em subpastas mais fundas (nível 2, 3...), com o nome de cada
+pasta, e oferece apagar os .md antigos que sobraram.
+Versão 0.8.2: o Compilador pode gravar os .md em pastas, repetindo as subpastas até o nível escolhido (bom para
+fazer um caderno do NotebookLM por pasta).
+Versão 0.9: o Compilador acompanha as ITs. Ele guarda cada PDF compilado, mostra o que mudou desde a última
+compilação (PDF novo, revisão nova pelo número da REV, modificado, apagado), deixa escolher o que converter
+(já vêm marcados os que mudaram) e grava o histórico em "Registro do Compilador.csv". Os PDFs sem mudança não
+são convertidos de novo.
+Versão 0.9.1: o limite de tamanho de cada .md é escolhido na janela (em palavras e/ou em MB); o .md que passa
+é dividido no menor número de partes que ficam abaixo do limite, de tamanhos parecidos ("Nome_parte1.md",
+"Nome_parte2.md"...), com avisos de continuação.
+Versão 0.9.2: a divisão usa o menor número de partes que fica abaixo do limite (antes dividia sempre ao meio).
+Versão 0.9.3: **Visualizar impressão** (Ctrl+Shift+P) e correção dos campos de formulário que "não aceitavam"
+a mudança (o valor antigo voltava) em PDFs feitos no Word e preenchidos em outro programa.
+Versão 0.10: **português e inglês**. O programa e o Compilador seguem o idioma do Windows; para trocar, use
+**Ajuda > Idioma / Language** (vale na próxima abertura). Veja "Idioma".
+Versão 0.11: **código aberto** (licença GNU AGPL). A tela **Ajuda > Sobre** mostra a licença, o endereço do
+código e as licenças de terceiros; o Compilador ganhou o botão **Sobre**. Veja "Licença".
+Versão 0.12: **Ajuda > Guia rápido (F1)** com as tarefas principais; boas-vindas na tela inicial na primeira
+vez; em "Abrir recente", arquivos com o mesmo nome mostram também a pasta.
+Versão 0.13: **pacote da Microsoft Store** (`gerar_msix.bat`). Veja "Pacote da Microsoft Store (MSIX)".

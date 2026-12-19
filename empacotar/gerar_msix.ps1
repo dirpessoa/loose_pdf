@@ -158,6 +158,14 @@ $Msix = Join-Path $Saida "LoosePDF_$($Versao4)_x64.msix"
 if ($LASTEXITCODE -ne 0) { Falhar 'O MakeAppx não conseguiu criar o pacote. Veja as mensagens acima.' }
 $tamanho = [math]::Round((Get-Item -LiteralPath $Msix).Length / 1MB)
 Write-Host "Pacote para a loja: $Msix ($tamanho MB)" -ForegroundColor Green
+# As pastas de montagem (cerca de 1 GB) já viraram o .msix: saem. Os downloads conferidos ficam, para a
+# próxima vez ser mais rápida.
+foreach ($sobra in @($Camada, $Montagem, (Join-Path $Trabalho 'priconfig.xml'))) {
+    Remove-Item -LiteralPath $sobra -Recurse -Force -ErrorAction SilentlyContinue
+}
+# Pacotes de versões anteriores (o da loja e o de teste) não servem mais.
+Get-ChildItem -LiteralPath $Saida -Filter 'LoosePDF_*.msix' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -notlike "LoosePDF_$($Versao4)_x64*" } | Remove-Item -Force -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------------- 5. cópia de teste
 if (-not $Testar) {
