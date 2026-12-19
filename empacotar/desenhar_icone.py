@@ -154,6 +154,34 @@ def arte_da_loja(largura: int, altura: int) -> Image.Image:
     return superficie_para_imagem(superficie, largura, altura)
 
 
+def arte_de_heroi(largura: int, altura: int) -> Image.Image:
+    """Arte de super-herói 16:9 (topo da página da loja): fundo grafite com um brilho laranja e a mão à
+    direita, no alto. Sem texto (o nome do app já aparece na página) e sem transparência; o terço de
+    baixo fica livre, porque a loja pode pôr texto ou um degradê por cima."""
+    superficie = cairo.ImageSurface(cairo.FORMAT_ARGB32, largura, altura)
+    c = cairo.Context(superficie)
+    c.rectangle(0, 0, largura, altura)
+    fundo = cairo.LinearGradient(0, 0, largura, altura)
+    fundo.add_color_stop_rgb(0, *GRAFITE_CLARO)
+    fundo.add_color_stop_rgb(1, *GRAFITE_ESCURO)
+    c.set_source(fundo)
+    c.fill()
+    lado = altura * 0.62
+    cx, cy = largura * 0.70, altura * 0.36
+    brilho = cairo.RadialGradient(cx, cy, 0, cx, cy, altura * 0.62)
+    brilho.add_color_stop_rgba(0, *LARANJA_ESCURO, 0.22)
+    brilho.add_color_stop_rgba(1, *LARANJA_ESCURO, 0.0)
+    c.rectangle(0, 0, largura, altura)
+    c.set_source(brilho)
+    c.fill()
+    c.save()
+    c.translate(cx - lado / 2, cy - lado * 0.52)
+    c.scale(lado, lado)
+    desenhar_mao(c, int(lado))
+    c.restore()
+    return superficie_para_imagem(superficie, largura, altura)
+
+
 def main() -> None:
     imagens = {t: imagem(t) for t in TAMANHOS + (512,)}
     for t in TAMANHOS:
@@ -185,6 +213,8 @@ def main() -> None:
     arte_da_loja(720, 1080).save(loja / "arte_de_poster_720x1080.png")
     arte_da_loja(2160, 2160).save(loja / "arte_de_caixa_2160x2160.png")
     arte_da_loja(1080, 1080).save(loja / "arte_de_caixa_1080x1080.png")
+    arte_de_heroi(3840, 2160).save(loja / "arte_de_heroi_3840x2160.png")
+    arte_de_heroi(1920, 1080).save(loja / "arte_de_heroi_1920x1080.png")
     print("Ícone gerado em leitor/recursos, loose_pdf.ico, Loose.png, empacotar/msix/Assets e empacotar/msix/loja")
 
 
