@@ -137,7 +137,12 @@ def main() -> None:
         quadrado = imagem(t)
         quadrado.save(assets / f"Square44x44Logo.targetsize-{t}.png")
         quadrado.save(assets / f"Square44x44Logo.targetsize-{t}_altform-unplated.png")
-    print("Ícone gerado em leitor/recursos, loose_pdf.ico, Loose.png e empacotar/msix/Assets")
+    # Logotipos para a página da loja (Partner Center > Página da loja > Logotipos da loja); não vão no pacote.
+    loja = RAIZ / "empacotar" / "msix" / "loja"
+    loja.mkdir(parents=True, exist_ok=True)
+    imagem(300).save(loja / "logotipo_300x300.png")
+    imagem(1080).save(loja / "logotipo_1080x1080.png")
+    print("Ícone gerado em leitor/recursos, loose_pdf.ico, Loose.png, empacotar/msix/Assets e empacotar/msix/loja")
 
 
 if __name__ == "__main__":

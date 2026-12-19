@@ -10,6 +10,7 @@ Markdown (por exemplo, para o NotebookLM). Em português e inglês.
 - **Manual completo:** [LEIA-ME.md](LEIA-ME.md)
 - **Licença:** GNU AGPL versão 3 ou posterior ([LICENSE](LICENSE)). Copyright © 2026 Diego Pessoa.
 - **Licenças de terceiros:** [empacotar/LICENCAS.txt](empacotar/LICENCAS.txt)
+- **Privacidade:** o programa não coleta dados nem usa a internet ([PRIVACIDADE.md](PRIVACIDADE.md)).
 - **Fica de fora deste repositório:** o modelo de busca por significado (`modelos/busca/*.onnx`, maior que o
   limite do GitHub; origem e impressão digital em [modelos/busca/LEIA-ME.txt](modelos/busca/LEIA-ME.txt)) e a
   IA de páginas difíceis (baixada pelo `baixar_ia.bat`).
@@ -24,6 +25,7 @@ Markdown files (for example, for NotebookLM). Available in Portuguese and Englis
 - **Full manual (Portuguese):** [LEIA-ME.md](LEIA-ME.md)
 - **License:** GNU AGPL version 3 or later ([LICENSE](LICENSE)). Copyright © 2026 Diego Pessoa.
 - **Third-party licenses:** [empacotar/LICENCAS.txt](empacotar/LICENCAS.txt)
+- **Privacy:** the program collects no data and does not use the internet ([PRIVACIDADE.md](PRIVACIDADE.md#privacy-policy-english)).
 - **Not in this repository:** the meaning-search model (`modelos/busca/*.onnx`, larger than GitHub's limit;
   source and checksum in [modelos/busca/LEIA-ME.txt](modelos/busca/LEIA-ME.txt)) and the AI for hard pages
   (downloaded by `baixar_ia.bat`).
