@@ -80,7 +80,7 @@ def _erro_inesperado(tipo, valor, rastro) -> None:
         QMessageBox.critical(
             None,
             NOME,
-            tr("Aconteceu um erro inesperado. O programa vai tentar continuar.\n\n{valor}\n\nOs detalhes ficaram em logs\\loose_pdf.log.").format(valor=valor),
+            tr("Aconteceu um erro inesperado. O programa vai tentar continuar.\n\n{valor}\n\nOs detalhes ficaram em {arquivo}.").format(valor=valor, arquivo=registro.ARQUIVO_LOG),
         )
     except Exception:
         pass

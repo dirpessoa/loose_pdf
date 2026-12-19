@@ -55,6 +55,7 @@ from leitor.painel_diferencas import PainelDiferencas
 from leitor.painel_ocr import DialogoConverterIA, DialogoPesquisavel, PainelOCR, TrabalhoIA, TrabalhoOCR
 from leitor.visualizador import Ferramenta, Visualizador
 from leitor.voz import BarraLeitura, MotorVoz
+from leitor.registro import ARQUIVO_LOG
 from leitor.idioma import tr  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -3213,7 +3214,7 @@ class Janela(QMainWindow):
         QMessageBox.warning(
             self,
             NOME,
-            tr("Não consegui ler {v} {paginas}.{resto}\n\nErro: {exemplo}\n\nOs detalhes ficam em logs\\loose_pdf.log, na pasta do programa.").format(v=tr("a página") if len(erros) == 1 else tr("as páginas"), paginas=paginas, resto=resto, exemplo=exemplo),
+            tr("Não consegui ler {v} {paginas}.{resto}\n\nErro: {exemplo}\n\nOs detalhes ficam em {arquivo}.").format(arquivo=ARQUIVO_LOG, v=tr("a página") if len(erros) == 1 else tr("as páginas"), paginas=paginas, resto=resto, exemplo=exemplo),
         )
 
     def _aplicar_camada(self, resultados: dict, aba: Aba | None = None) -> None:

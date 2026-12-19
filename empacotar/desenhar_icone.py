@@ -2,7 +2,8 @@
 
 Desenho próprio, feito só com formas simples (bolas, dedos que afinam e retângulos arredondados), para
 poder ir junto com o código aberto. Gera as imagens de leitor/recursos (16 a 256 pixels), o loose_pdf.ico
-dos atalhos e o Loose.png (512 pixels). Precisa de cairocffi e Pillow (só para quem for redesenhar):
+dos atalhos, o Loose.png (512 pixels) e os ícones do pacote da Microsoft Store (empacotar/msix/Assets).
+Precisa de cairocffi e Pillow (só para quem for redesenhar):
 
     python empacotar/desenhar_icone.py
 """
@@ -121,7 +122,22 @@ def main() -> None:
     imagens[512].save(RAIZ / "Loose.png")
     imagens[256].save(RAIZ / "loose_pdf.ico", sizes=[(t, t) for t in TAMANHOS],
                       append_images=[imagens[t] for t in TAMANHOS if t != 256])
-    print("Ícone gerado em leitor/recursos, loose_pdf.ico e Loose.png")
+
+    # Pacote da loja: os nomes e tamanhos que o AppxManifest.xml usa. Os "targetsize" são os do menu
+    # Iniciar, da barra de tarefas e do Explorador (o MakePri escolhe o tamanho certo para cada lugar).
+    assets = RAIZ / "empacotar" / "msix" / "Assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    imagem(44).save(assets / "Square44x44Logo.png")
+    imagem(150).save(assets / "Square150x150Logo.png")
+    imagem(50).save(assets / "StoreLogo.png")
+    largo = Image.new("RGBA", (310, 150), (0, 0, 0, 0))
+    largo.alpha_composite(imagem(150), (80, 0))
+    largo.save(assets / "Wide310x150Logo.png")
+    for t in (16, 24, 32, 48, 256):
+        quadrado = imagem(t)
+        quadrado.save(assets / f"Square44x44Logo.targetsize-{t}.png")
+        quadrado.save(assets / f"Square44x44Logo.targetsize-{t}_altform-unplated.png")
+    print("Ícone gerado em leitor/recursos, loose_pdf.ico, Loose.png e empacotar/msix/Assets")
 
 
 if __name__ == "__main__":

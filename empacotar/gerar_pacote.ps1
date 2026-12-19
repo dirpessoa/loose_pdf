@@ -11,6 +11,10 @@
 # - O pacote é montado fora do Google Drive e leva só uma lista fixa de arquivos: nada de logs,
 #   testes ou arquivos pessoais.
 # - Ao final, os testes do programa rodam com o próprio pacote, antes de criar o ZIP.
+#
+# Com -SoMontar (usado pelo gerar_msix.ps1): monta e testa a pasta, mas não cria o ZIP; a pasta fica
+# em %LOCALAPPDATA%\LoosePDF\pacote\montagem, para o pacote da Microsoft Store.
+param([switch]$SoMontar)
 
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -205,6 +209,12 @@ Etapa 5 'Preparando o programa para abrir mais rápido'
 & $PyPacote -m compileall -q -j 0 --invalidation-mode unchecked-hash -x '[\\/](sympy|mpmath)[\\/]' `
     $SitePackages (Join-Path $Pasta 'leitor') 2>&1 | Out-Null
 Write-Host 'Pronto.' -ForegroundColor Green
+
+if ($SoMontar) {
+    Write-Host ''
+    Write-Host "Pasta montada: $Pasta" -ForegroundColor Green
+    exit 0
+}
 
 # ---------------------------------------------------------------- 6. ZIP
 Etapa 6 'Criando o ZIP'

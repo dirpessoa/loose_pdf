@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Manifesto do pacote da Microsoft Store (MSIX) do Loose PDF.
+  O gerar_msix.ps1 troca {VERSAO} pela versão do programa (leitor/__init__.py), no formato 0.12.0.0.
+  A identidade (Name, Publisher, PublisherDisplayName) é a reservada no Partner Center
+  (Aplicativos e jogos > LoosePDF > Identidade do Produto): não mude sem mudar lá também.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap10 rescap">
+
+  <Identity
+    Name="PersonaApps.LoosePDF"
+    Publisher="CN=790B3B65-9800-4954-8A35-CAE01EBACE53"
+    Version="{VERSAO}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>LoosePDF</DisplayName>
+    <PublisherDisplayName>PersonaApps</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Leitor e organizador de PDFs que funciona sem internet.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- 10.0.19041 (Windows 10 versão 2004): a primeira que aceita os parâmetros (uap10:Parameters) -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="pt-BR" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <!-- O programa roda com o Python que vai dentro do pacote (pasta python). O arquivo python314._pth
+         põe a pasta do pacote no caminho de busca, então "-m leitor" funciona de qualquer pasta. -->
+    <Application Id="LoosePDF"
+      Executable="python\pythonw.exe"
+      uap10:Parameters="-B -m leitor"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="LoosePDF"
+        Description="Leitor e organizador de PDFs que funciona sem internet."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- "Abrir com" dos PDFs: o Windows passa o caminho do arquivo depois dos parâmetros -->
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="pdf">
+            <uap:DisplayName>PDF</uap:DisplayName>
+            <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="application/pdf">.pdf</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+
+    <Application Id="Compilador"
+      Executable="python\pythonw.exe"
+      uap10:Parameters="-B -m leitor.abrir_compilador"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="LoosePDF - Compilador"
+        Description="Junta os PDFs de cada pasta em arquivos Markdown (por exemplo, para o NotebookLM)."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Programa de computador comum (não roda na "caixa de areia" dos apps UWP). Não pede internet. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

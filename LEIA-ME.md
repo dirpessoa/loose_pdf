@@ -61,6 +61,7 @@ Versão 0.11: **código aberto** (licença GNU AGPL). A tela **Ajuda > Sobre** m
 código e as licenças de terceiros; o Compilador ganhou o botão **Sobre**. Veja "Licença".
 Versão 0.12: **Ajuda > Guia rápido (F1)** com as tarefas principais; boas-vindas na tela inicial na primeira
 vez; em "Abrir recente", arquivos com o mesmo nome mostram também a pasta.
+Versão 0.13: **pacote da Microsoft Store** (`gerar_msix.bat`). Veja "Pacote da Microsoft Store (MSIX)".
 
 ## O que ele faz
 
@@ -477,6 +478,38 @@ usar a pasta do Google Drive, rode o `instalar.bat` daqui de novo.
 certificado pago): "Mais informações" > "Executar assim mesmo". Desbloquear o ZIP antes de extrair
 (botão direito > Propriedades > Desbloquear) evita as perguntas do Windows a cada arquivo.
 
+## Pacote da Microsoft Store (MSIX)
+
+O Loose está reservado na loja como **LoosePDF** (editor: PersonaApps). O pacote da loja é montado aqui,
+no computador pessoal, e enviado no Partner Center.
+
+- **Antes, uma vez só:** instalar o **Windows SDK** com os itens "Windows SDK Signing Tools for Desktop
+  Apps", "Windows SDK for UWP Managed Apps" e "Windows App Certification Kit".
+- **Montar:** dois cliques em **`gerar_msix.bat`**. Ele:
+  1. confere a assinatura da Microsoft nas ferramentas do SDK (MakeAppx, MakePri, SignTool);
+  2. monta e testa o programa do mesmo jeito que o pacote ZIP (Python oficial e bibliotecas conferidas);
+  3. junta o manifesto (`empacotar\msix\AppxManifest.xml`) e os ícones (`empacotar\msix\Assets`);
+  4. cria **`pacotes\LoosePDF_<versão>_x64.msix`**: é este que vai para a loja (sem assinatura: a loja
+     assina com o certificado dela);
+  5. cria também a cópia **`..._teste.msix`**, assinada com um certificado de teste que só vale neste
+     computador, e instala. Na primeira vez, pede permissão de administrador para o Windows confiar
+     nesse certificado.
+- **Testar:** abrir "LoosePDF" e "LoosePDF - Compilador" pelo menu Iniciar, abrir um PDF pelo "Abrir com"
+  e conferir o OCR e a busca. A cópia de teste sai em Configurações > Aplicativos > LoosePDF.
+- **Conferir como a loja confere (opcional):** o **Windows App Certification Kit** (menu Iniciar) testa o
+  `.msix` com os critérios da loja.
+- **Enviar:** no Partner Center, LoosePDF > Pacotes: enviar o `.msix` sem `_teste`.
+
+Como o programa funciona instalado pela loja:
+- **Dois aplicativos no menu Iniciar** (LoosePDF e LoosePDF - Compilador) e o "Abrir com" dos PDFs.
+- **A pasta do programa é só de leitura:** os registros de erro vão para `%LOCALAPPDATA%\LoosePDF\logs`
+  (o Windows guarda essa pasta junto com o aplicativo e a apaga na desinstalação). As memórias do OCR e da
+  busca já ficavam em `%LOCALAPPDATA%\LoosePDF`.
+- **A identidade do pacote** (nome `PersonaApps.LoosePDF` e editor `CN=790B3B65-...`) vem do Partner
+  Center (LoosePDF > Identidade do Produto) e está no `AppxManifest.xml`; não pode mudar.
+- **Versão:** a mesma de `leitor/__init__.py`, com 4 números (0.12.0 vira 0.12.0.0). Cada envio para a
+  loja precisa de uma versão maior que a anterior.
+
 ## Licença
 
 - **O Loose PDF é software livre:** licença GNU AGPL, versão 3 ou posterior. O texto inteiro está no arquivo
@@ -581,6 +614,9 @@ certificado pago): "Mais informações" > "Executar assim mesmo". Desbloquear o 
   atalho chama.
 - `leitor/ocr/formulas.py`: o LaTeX das fórmulas (limpar o que a IA escreve, o texto legível, quais imagens
   parecem fórmulas); `leitor/dialogo_formula.py`: a janela "Ler fórmula".
+- `gerar_msix.bat`, `empacotar/gerar_msix.ps1` e `empacotar/msix/`: o pacote da Microsoft Store (manifesto e
+  ícones; os ícones saem do `empacotar/desenhar_icone.py`). `leitor/locais.py` diz onde gravar quando o
+  programa roda instalado pela loja.
 - `gerar_pacote.bat` e `empacotar/`: o pacote para compartilhar (`gerar_pacote.ps1`, o `COMO INSTALAR.txt` e o
   `LICENCAS.txt` que vão no ZIP). A lista do que entra no pacote é fixa, no começo do `gerar_pacote.ps1`:
   um arquivo novo na raiz do programa precisa entrar nela. A versão do Python e a impressão digital dele
