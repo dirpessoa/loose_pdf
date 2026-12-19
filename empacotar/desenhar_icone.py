@@ -74,7 +74,11 @@ def desenhar(c, tamanho: int) -> None:
     retangulo_arredondado(c, 0.04, 0.04, 0.92, 0.92, 0.21)
     c.set_source(degrade(0.04, 0.96, GRAFITE_CLARO, GRAFITE_ESCURO))
     c.fill()
+    desenhar_mao(c, tamanho)
 
+
+def desenhar_mao(c, tamanho: int) -> None:
+    """Só a mão, no mesmo quadrado de lado 1 (sem o fundo). "tamanho" é o lado final em pixels."""
     c.save()
     c.translate(0.5, 0.52)
     c.rotate(math.radians(-12))
@@ -115,6 +119,41 @@ def imagem(tamanho: int) -> Image.Image:
     return bruto.convert("RGBA")
 
 
+def superficie_para_imagem(superficie, largura: int, altura: int) -> Image.Image:
+    bruto = Image.frombuffer("RGBA", (largura, altura), bytes(superficie.get_data()), "raw", "BGRa", 0, 1)
+    return bruto.convert("RGBA")
+
+
+def arte_da_loja(largura: int, altura: int) -> Image.Image:
+    """Arte da página da loja (pôster 9:16 e caixa 1:1): fundo grafite inteiro, a mão grande e, no pôster,
+    o nome embaixo. Sem cantos transparentes: a loja recorta como precisar."""
+    superficie = cairo.ImageSurface(cairo.FORMAT_ARGB32, largura, altura)
+    c = cairo.Context(superficie)
+    c.rectangle(0, 0, largura, altura)
+    fundo = cairo.LinearGradient(0, 0, 0, altura)
+    fundo.add_color_stop_rgb(0, *GRAFITE_CLARO)
+    fundo.add_color_stop_rgb(1, *GRAFITE_ESCURO)
+    c.set_source(fundo)
+    c.fill()
+    retrato = altura > largura
+    lado = largura * (0.82 if retrato else 0.78)   # tamanho da mão
+    topo = altura * 0.20 if retrato else (altura - lado) / 2 + lado * 0.05  # a mão fica um pouco acima do meio do quadrado
+    c.save()
+    c.translate((largura - lado) / 2, topo)
+    c.scale(lado, lado)
+    desenhar_mao(c, int(lado))
+    c.restore()
+    if retrato:
+        c.select_font_face("Fira Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        c.set_font_size(largura * 0.15)
+        texto = "LoosePDF"
+        x_inicio, _, largura_texto, _, _, _ = c.text_extents(texto)
+        c.move_to((largura - largura_texto) / 2 - x_inicio, topo + lado + largura * 0.20)
+        c.set_source_rgb(*LARANJA_CLARO)
+        c.show_text(texto)
+    return superficie_para_imagem(superficie, largura, altura)
+
+
 def main() -> None:
     imagens = {t: imagem(t) for t in TAMANHOS + (512,)}
     for t in TAMANHOS:
@@ -140,8 +179,12 @@ def main() -> None:
     # Logotipos para a página da loja (Partner Center > Página da loja > Logotipos da loja); não vão no pacote.
     loja = RAIZ / "empacotar" / "msix" / "loja"
     loja.mkdir(parents=True, exist_ok=True)
-    imagem(300).save(loja / "logotipo_300x300.png")
-    imagem(1080).save(loja / "logotipo_1080x1080.png")
+    for t in (300, 150, 71):  # ícone do bloco do aplicativo 1:1
+        imagem(t).save(loja / f"icone_do_bloco_{t}x{t}.png")
+    arte_da_loja(1440, 2160).save(loja / "arte_de_poster_1440x2160.png")
+    arte_da_loja(720, 1080).save(loja / "arte_de_poster_720x1080.png")
+    arte_da_loja(2160, 2160).save(loja / "arte_de_caixa_2160x2160.png")
+    arte_da_loja(1080, 1080).save(loja / "arte_de_caixa_1080x1080.png")
     print("Ícone gerado em leitor/recursos, loose_pdf.ico, Loose.png, empacotar/msix/Assets e empacotar/msix/loja")
 
 
