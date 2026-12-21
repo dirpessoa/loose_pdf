@@ -78,6 +78,7 @@ class Grupo:
     local: str = ""  # o caminho da pasta a partir da pasta de origem ("ADM 1/Cadastros")
     saida: str = ""  # a pasta dentro da de destino onde o .md fica ("" = direto nela; "ADM 1" ao separar)
     partes: tuple = ()  # as pastas do caminho a partir da origem (("ADM 1", "Cadastros"); () = a própria origem)
+    arquivo: bool = False  # um .md só deste PDF (opção "um .md para cada PDF"); partes termina no nome dele
 
     @property
     def chave(self) -> str:
@@ -88,6 +89,13 @@ class Grupo:
     def arquivo_md(self) -> str:
         """O caminho do .md a partir da pasta de destino ("ADM 1/Cadastros.md")."""
         return f"{self.chave}.md"
+
+    @property
+    def rotulo(self) -> str:
+        """Como o .md aparece na lista da janela: a pasta, ou o PDF quando é um .md para cada PDF."""
+        if self.arquivo and self.pdfs:
+            return f"{self.local}/{self.pdfs[0].name}" if self.partes[:-1] else self.pdfs[0].name
+        return self.descricao
 
     @property
     def descricao(self) -> str:
@@ -162,7 +170,8 @@ def _subpastas(pasta: Path, ignorar: Optional[Path]) -> list[Path]:
 NIVEIS_MAXIMOS = 10
 
 
-def listar_grupos(origem: Path, destino: Optional[Path] = None, niveis: int = 1, separar: int = 0) -> list[Grupo]:
+def listar_grupos(origem: Path, destino: Optional[Path] = None, niveis: int = 1, separar: int = 0,
+                  por_arquivo: bool = False) -> list[Grupo]:
     """Os grupos (um .md cada) da pasta de origem.
 
     niveis = 1: uma subpasta da origem por .md, com todos os PDFs dela e das pastas de dentro.
@@ -175,17 +184,33 @@ def listar_grupos(origem: Path, destino: Optional[Path] = None, niveis: int = 1,
     separar = 0: todos os .md direto na pasta de destino. separar = 1: os .md ficam em pastas com o nome das
     subpastas do 1º nível ("ADM 1/Cadastros.md"); separar = 2: com o caminho até o 2º nível
     ("ADM 1/Cadastros/Clientes.md"); e assim por diante (no máximo o nível dos .md). Os nomes só precisam
-    ser únicos dentro da mesma pasta."""
+    ser únicos dentro da mesma pasta.
+
+    por_arquivo = True: um .md para cada PDF da origem e das subpastas (todos os níveis), com o nome do PDF
+    ("IT-001 REV 3.pdf" vira "IT-001 REV 3.md"); o nível não conta, e separar pode ir até o último nível."""
     origem = Path(origem)
     if not origem.is_dir():
         raise FileNotFoundError(tr("A pasta {origem} não existe.").format(origem=origem))
     niveis = max(1, min(NIVEIS_MAXIMOS, int(niveis)))
-    separar = max(0, min(niveis, int(separar)))
+    separar = max(0, min(NIVEIS_MAXIMOS if por_arquivo else niveis, int(separar)))
     ignorar = Path(destino) if destino else None
     grupos: list[Grupo] = []
 
     def caminho(pasta: Path) -> str:
         return pasta.relative_to(origem).as_posix() if pasta != origem else (origem.name or tr("Pasta de origem"))
+
+    if por_arquivo:
+        pdfs = _pdfs_de(origem, True, ignorar)
+        # pasta por pasta, como no modo por subpasta: os soltos na origem primeiro, depois cada subpasta
+        pdfs.sort(key=lambda p: ([ordem_natural(x) for x in p.parent.relative_to(origem).parts],
+                                 ordem_natural(p.name)))
+        for pdf in pdfs:
+            pastas = pdf.parent.relative_to(origem).parts
+            saida = "/".join(nome_de_arquivo(p) for p in pastas[:separar])
+            grupos.append(Grupo(pdf.stem, pdf.parent, [pdf], local=caminho(pdf.parent), saida=saida,
+                                partes=pastas + (pdf.stem,), arquivo=True))
+        _nomes_unicos(grupos)
+        return grupos
 
     def novo(pasta: Path, pdfs: list[Path], raiz: bool) -> Grupo:
         partes = pasta.relative_to(origem).parts
@@ -560,6 +585,7 @@ class OpcoesCompilacao:
     limite_mb: float = 0.0  # 0 = sem limite de tamanho
     niveis: int = 1  # em que nível de subpastas cada pasta vira um .md
     separar: int = 0  # separar os .md em pastas pelas subpastas até este nível (0 = todos juntos)
+    por_arquivo: bool = False  # um .md para cada PDF (em vez de um por subpasta)
 
     def limites(self) -> Limites:
         return Limites(max(0, int(self.limite_palavras)), max(0.0, float(self.limite_mb)))
@@ -1154,6 +1180,8 @@ def _grupo_da_pasta(situacoes: list[SituacaoGrupo], origem: Path, rel: str) -> O
     melhor = None
     for s in situacoes:
         g = s.grupo
+        if g.arquivo:
+            continue  # um .md por PDF: o PDF que sumiu leva o .md dele junto (vira sobra), não entra em outro
         if (g.raiz and pasta == g.pasta) or (not g.raiz and _dentro(pasta, g.pasta)):
             if melhor is None or len(g.pasta.parts) > len(melhor.grupo.pasta.parts):
                 melhor = s

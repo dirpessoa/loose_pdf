@@ -69,11 +69,11 @@ def test_destino_dentro_da_origem_fica_de_fora(arvore):
     assert "Saída MD" not in [g.nome for g in c.listar_grupos(origem, origem / "Saída MD")]
 
 
-def _compilar(origem, destino, opcoes=None, niveis=1, separar=0, marcados=None, so=None, tirar=()):
+def _compilar(origem, destino, opcoes=None, niveis=1, separar=0, marcados=None, so=None, tirar=(), por_arquivo=False):
     """O caminho todo da janela: lista, verifica, compila o que está marcado (o padrão: o que mudou)."""
     opcoes = opcoes or _sem_ocr()
-    opcoes.niveis, opcoes.separar = niveis, separar
-    grupos = c.listar_grupos(origem, destino, niveis=niveis, separar=separar)
+    opcoes.niveis, opcoes.separar, opcoes.por_arquivo = niveis, separar, por_arquivo
+    grupos = c.listar_grupos(origem, destino, niveis=niveis, separar=separar, por_arquivo=por_arquivo)
     anotacao = c.Anotacao(destino)
     registro = c.Registro(destino, anotacao)
     c.importar_antigos(anotacao, grupos, origem, opcoes, registro=registro)
@@ -91,9 +91,9 @@ def _compilar(origem, destino, opcoes=None, niveis=1, separar=0, marcados=None, 
     return resultados
 
 
-def _verificar(origem, destino, opcoes=None, niveis=1, separar=0):
+def _verificar(origem, destino, opcoes=None, niveis=1, separar=0, por_arquivo=False):
     opcoes = opcoes or _sem_ocr()
-    grupos = c.listar_grupos(origem, destino, niveis=niveis, separar=separar)
+    grupos = c.listar_grupos(origem, destino, niveis=niveis, separar=separar, por_arquivo=por_arquivo)
     return {s.grupo.chave: s for s in c.verificar(grupos, origem, destino, opcoes)}
 
 
@@ -605,3 +605,68 @@ def test_csv_nao_vira_formula_no_excel(arvore):
     _pdf(origem / "ADM 10" / "=HYPERLINK(1).pdf", ["x"])
     _compilar(origem, destino, so={"ADM 10"})
     assert any(l[2] == "'=HYPERLINK(1).pdf" for l in _registro(destino))
+
+
+# ------------------------------------------------------------------------------ um .md para cada PDF
+def test_um_md_para_cada_pdf_lista_todos_os_niveis(arvore):
+    origem, destino = arvore
+    grupos = c.listar_grupos(origem, destino, por_arquivo=True)
+    assert [g.chave for g in grupos] == ["Leia antes", "Cadastro de clientes", "Fornecedores", "Contas", "Protegido",
+                                          "Relatórios"]
+    assert all(g.arquivo and len(g.pdfs) == 1 for g in grupos)
+    assert [g.rotulo for g in grupos][:3] == ["Leia antes.pdf", "ADM 1/Cadastro de clientes.pdf",
+                                              "ADM 1/Cadastros/Fornecedores.pdf"]
+    # o nível não conta; separar repete as pastas até o nível pedido, mesmo além do "nível dos .md"
+    grupos = c.listar_grupos(origem, destino, niveis=1, separar=2, por_arquivo=True)
+    assert [g.arquivo_md for g in grupos] == ["Leia antes.md", "ADM 1/Cadastro de clientes.md",
+                                              "ADM 1/Cadastros/Fornecedores.md", "ADM 2/Contas.md",
+                                              "ADM 2/Protegido.md", "ADM 10/Relatórios.md"]
+
+
+def test_um_md_para_cada_pdf_com_nomes_repetidos(tmp_path):
+    origem = tmp_path / "origem"
+    _pdf(origem / "A" / "Manual.pdf", ["a"])
+    _pdf(origem / "B" / "Manual.pdf", ["b"])
+    _pdf(origem / "B" / "Outro.pdf", ["c"])
+    assert sorted(g.chave for g in c.listar_grupos(origem, por_arquivo=True)) == ["A - Manual", "B - Manual", "Outro"]
+    # separados em pastas, cada um já fica sozinho na sua
+    assert sorted(g.chave for g in c.listar_grupos(origem, separar=1, por_arquivo=True)) == \
+        ["A/Manual", "B/Manual", "B/Outro"]
+
+
+def test_compila_um_md_para_cada_pdf(arvore):
+    origem, destino = arvore
+    r = _compilar(origem, destino, por_arquivo=True)
+    assert sorted(r) == ["Cadastro de clientes", "Contas", "Fornecedores", "Leia antes", "Protegido", "Relatórios"]
+    md = (destino / "Fornecedores.md").read_text(encoding="utf-8")
+    assert md.startswith("# Fornecedores\n\n*Compilado de 1 PDF da pasta ADM 1/Cadastros em ")
+    assert "Como cadastrar um fornecedor" in md and "Como cadastrar um cliente" not in md
+    assert r["Protegido"].problemas and not (destino / "Protegido.md").exists()
+    # sem mudanças: nada a converter; mudar para "um por subpasta" também não converte de novo
+    assert all(i.estado == c.SEM_MUDANCA for s in _verificar(origem, destino, por_arquivo=True).values()
+               for i in s.itens if i.nome != "Protegido.pdf")
+    r = _compilar(origem, destino)
+    assert sum(x.convertidos for x in r.values()) == 0
+    assert "Como cadastrar um fornecedor" in (destino / "ADM 1.md").read_text(encoding="utf-8")
+
+
+def test_um_md_para_cada_pdf_revisao_nova_e_pdf_apagado(arvore):
+    origem, destino = arvore
+    it = _pdf(origem / "ADM 10" / "IT_509.00.801_REV04_Calib.pdf", ["Calibração revisão 4"])
+    _compilar(origem, destino, por_arquivo=True)
+    assert "Calibração revisão 4" in (destino / "IT_509.00.801_REV04_Calib.md").read_text(encoding="utf-8")
+    it.unlink()
+    _pdf(origem / "ADM 10" / "IT_509.00.801_REV05_Calib.pdf", ["Calibração revisão 5"])
+    (origem / "ADM 2" / "Contas.pdf").unlink()
+    s = _verificar(origem, destino, por_arquivo=True)
+    nova = s["IT_509.00.801_REV05_Calib"].itens[0]
+    assert nova.estado == c.REVISADA and nova.marcar_por_padrao
+    # o PDF apagado não entra no .md de outro PDF da mesma pasta
+    assert not any(x.removidos for x in s.values())
+    r = _compilar(origem, destino, por_arquivo=True)
+    assert r["IT_509.00.801_REV05_Calib"].convertidos == 1
+    assert sum(x.convertidos for x in r.values()) == 1
+    assert "Calibração revisão 5" in (destino / "IT_509.00.801_REV05_Calib.md").read_text(encoding="utf-8")
+    # os .md dos PDFs que saíram ficam como sobras, para a janela oferecer apagar
+    grupos = c.listar_grupos(origem, destino, por_arquivo=True)
+    assert sorted(c.Anotacao(destino).sobras(grupos)) == ["Contas", "IT_509.00.801_REV04_Calib"]

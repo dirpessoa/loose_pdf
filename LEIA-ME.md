@@ -284,7 +284,15 @@ pasta). Ele junta os PDFs de cada subpasta num arquivo Markdown (.md), pronto pa
 (cada .md vira uma fonte).
 
 1. Escolha a **pasta com as subpastas** (ex.: "Corporativo Desktop") e a **pasta onde gravar os .md**.
-2. Escolha o **nível das subpastas** que vira um .md (de 1 a 10):
+2. Em **"Como gerar os .md"**, escolha:
+   - **Um .md por subpasta:** junta os PDFs de cada pasta (veja o nível abaixo).
+   - **Um .md para cada PDF:** cada PDF da pasta escolhida e das subpastas (todos os níveis) vira um .md
+     com o nome dele (ex.: "IT-001 REV 3.pdf" vira "IT-001 REV 3.md"). O nível não aparece; a separação em
+     pastas pode ir até o último nível (assim os .md repetem as pastas dos PDFs). PDFs com o mesmo nome em
+     pastas diferentes ganham o caminho ("ADM 1 - Manual.md"). Quando um PDF sai da pasta (ou vem uma
+     revisão nova, com outro nome), o .md antigo dele fica como sobra, e o Compilador oferece apagar.
+
+   No modo por subpasta, escolha o **nível das subpastas** que vira um .md (de 1 a 10):
    - **Nível 1:** cada subpasta da pasta escolhida vira um .md, com tudo o que está dentro dela
      (ex.: "ADM 1\Cadastros\x.pdf" entra em "ADM 1.md").
    - **Nível 2:** cada subpasta das subpastas vira um .md, com o nome dela
@@ -300,7 +308,7 @@ pasta). Ele junta os PDFs de cada subpasta num arquivo Markdown (.md), pronto pa
    - **Nível 1:** uma pasta para cada subpasta da pasta escolhida. Tudo o que vem de "ADM 1" fica em
      "Destino\ADM 1\" (ex.: "Destino\ADM 1\Cadastros.md"). Bom para fazer um caderno do NotebookLM por pasta.
    - **Nível 2 ou mais:** as pastas repetem as subpastas até esse nível (ex.: "Destino\ADM 1\Cadastros\").
-     Não passa do nível dos .md.
+     Não passa do nível dos .md (no modo "um .md para cada PDF", vai até o último nível).
    - **PDFs soltos na própria pasta escolhida:** o .md deles fica direto na pasta de destino.
    - **Nomes repetidos:** só ganham o caminho se ficarem na mesma pasta.
 4. Escolha o que entra (as mesmas opções de "Exportar o texto"): imagens descritas pelo OCR, páginas
@@ -684,3 +692,5 @@ vez; em "Abrir recente", arquivos com o mesmo nome mostram também a pasta.
 Versão 0.13: **pacote da Microsoft Store** (`gerar_msix.bat`). Veja "Pacote da Microsoft Store (MSIX)".
 Versão 0.13.1: no pacote da loja, o **duplo clique num PDF** (e o "Abrir com") abre o arquivo; antes abria
 só o programa, vazio.
+Versão 0.14: o Compilador pode fazer **um .md para cada PDF** ("Como gerar os .md"); a lista dos PDFs ficou
+bem maior (as opções foram para cima dela, a janela abre maior e lembra o tamanho).

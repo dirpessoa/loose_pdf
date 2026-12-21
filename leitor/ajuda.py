@@ -57,7 +57,7 @@ def secoes() -> list[tuple[str, list[str]]]:
         ]),
         (tr("Compilador"), [
             tr("Programa à parte (atalho \"{NOME} - Compilador\"): junta os PDFs de cada pasta em arquivos "
-               ".md, por exemplo para o NotebookLM.").format(NOME=NOME),
+               ".md, ou faz um .md para cada PDF, por exemplo para o NotebookLM.").format(NOME=NOME),
             tr("Guarda o que já foi feito: na próxima vez, converte só os PDFs novos ou alterados."),
         ]),
     ]

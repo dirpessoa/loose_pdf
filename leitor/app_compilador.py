@@ -1,4 +1,5 @@
-"""Loose PDF - Compilador: a janela que junta os PDFs de cada subpasta num .md (um por subpasta).
+"""Loose PDF - Compilador: a janela que junta os PDFs de cada subpasta num .md (um por subpasta), ou faz
+um .md para cada PDF.
 
 Abre pelo atalho "Loose PDF - Compilador" (compilar.pyw). Usa o mesmo OCR, a mesma IA e a mesma
 memória do Loose PDF: o que um já leu, o outro não lê de novo. A lógica fica em leitor/compilador.py.
@@ -15,9 +16,9 @@ from typing import Optional
 from PySide6.QtCore import QSettings, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDoubleSpinBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem,
-    QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTreeWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from leitor import IDENTIFICADOR, NOME, __version__, compilador, registro
@@ -186,7 +187,7 @@ class JanelaCompilador(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle(TITULO)
-        self.resize(860, 720)
+        self._tamanho_inicial()
         self.config = QSettings(IDENTIFICADOR, IDENTIFICADOR)
         self.grupos: list[compilador.Grupo] = []
         self.situacoes: list[compilador.SituacaoGrupo] = []
@@ -196,7 +197,7 @@ class JanelaCompilador(QMainWindow):
         central = QWidget()
         coluna = QVBoxLayout(central)
         apresentacao = QLabel(
-            tr("Junta os PDFs de cada subpasta num arquivo Markdown (.md), um por subpasta (no nível que você escolher), com os PDFs das pastas de dentro. Bom para o NotebookLM: cada .md vira uma fonte."))
+            tr("Converte os PDFs da pasta em arquivos Markdown (.md): um por subpasta (no nível que você escolher, com os PDFs das pastas de dentro) ou um para cada PDF. Bom para o NotebookLM: cada .md vira uma fonte."))
         apresentacao.setWordWrap(True)
         coluna.addWidget(apresentacao)
 
@@ -212,6 +213,19 @@ class JanelaCompilador(QMainWindow):
             pastas.addWidget(QLabel(rotulo), linha, 0)
             pastas.addWidget(campo, linha, 1)
             pastas.addWidget(botao, linha, 2)
+        self.modo = QComboBox()
+        self.modo.addItem(tr("Um .md por subpasta (junta os PDFs de cada pasta)"))
+        self.modo.addItem(tr("Um .md para cada PDF"))
+        self.modo.setCurrentIndex(1 if self.config.value("compilador/por_arquivo", False, type=bool) else 0)
+        self.explica_modo = QLabel()
+        self.explica_modo.setWordWrap(True)
+        self.explica_modo.setStyleSheet("color: #555;")
+        linha_modo = QHBoxLayout()
+        linha_modo.addWidget(self.modo)
+        linha_modo.addWidget(self.explica_modo, 1)
+        pastas.addWidget(QLabel(tr("Como gerar os .md:")), 2, 0)
+        pastas.addLayout(linha_modo, 2, 1, 1, 2)
+
         self.niveis = QSpinBox()
         self.niveis.setRange(1, compilador.NIVEIS_MAXIMOS)
         self.niveis.setValue(self.config.value("compilador/niveis", 1, type=int))
@@ -222,13 +236,14 @@ class JanelaCompilador(QMainWindow):
         linha_niveis = QHBoxLayout()
         linha_niveis.addWidget(self.niveis)
         linha_niveis.addWidget(self.explica_niveis, 1)
-        pastas.addWidget(QLabel(tr("Um .md por subpasta do nível:")), 2, 0)
-        pastas.addLayout(linha_niveis, 2, 1, 1, 2)
+        self.rotulo_niveis = QLabel(tr("Um .md por subpasta do nível:"))
+        pastas.addWidget(self.rotulo_niveis, 3, 0)
+        pastas.addLayout(linha_niveis, 3, 1, 1, 2)
 
         self.separar = QSpinBox()
-        self.separar.setRange(0, self.niveis.value())
+        self.separar.setRange(0, self._maximo_separar())
         self.separar.setSpecialValueText(tr("não"))
-        self.separar.setValue(min(self.config.value("compilador/separar", 0, type=int), self.niveis.value()))
+        self.separar.setValue(min(self.config.value("compilador/separar", 0, type=int), self._maximo_separar()))
         self.separar.setToolTip(tr("Gravar os .md em pastas, com os nomes das subpastas até este nível"))
         self.explica_separar = QLabel()
         self.explica_separar.setWordWrap(True)
@@ -236,57 +251,22 @@ class JanelaCompilador(QMainWindow):
         linha_separar = QHBoxLayout()
         linha_separar.addWidget(self.separar)
         linha_separar.addWidget(self.explica_separar, 1)
-        pastas.addWidget(QLabel(tr("Separar em pastas pelo nível:")), 3, 0)
-        pastas.addLayout(linha_separar, 3, 1, 1, 2)
+        pastas.addWidget(QLabel(tr("Separar em pastas pelo nível:")), 4, 0)
+        pastas.addLayout(linha_separar, 4, 1, 1, 2)
         coluna.addLayout(pastas)
         self._explicar_niveis()
 
-        def nivel_mudou(n: int) -> None:
-            self.separar.setMaximum(n)  # não dá para separar abaixo do nível dos .md (o valor se ajusta sozinho)
+        def nivel_mudou(_n: int) -> None:
+            # não dá para separar abaixo do nível dos .md (o valor se ajusta sozinho)
+            self.separar.setMaximum(self._maximo_separar())
             self._explicar_niveis()
             self.atualizar_lista()
 
         self.niveis.valueChanged.connect(nivel_mudou)
+        self.modo.currentIndexChanged.connect(nivel_mudou)
         self.separar.valueChanged.connect(lambda _n: (self._explicar_niveis(), self.atualizar_lista()))
         self.origem.editingFinished.connect(self.atualizar_lista)
         self.destino.editingFinished.connect(self.atualizar_lista)
-
-        acoes = QHBoxLayout()
-        self.botao_verificar = QPushButton(tr("Verificar alterações"))
-        self.botao_verificar.setToolTip(tr("Compara a pasta com o que já foi compilado (não converte nada)"))
-        self.botao_verificar.clicked.connect(lambda: self.atualizar_lista(anunciar=True))
-        self.botao_alteradas = QPushButton(tr("Marcar as alteradas"))
-        self.botao_alteradas.clicked.connect(lambda: self._marcar("alteradas"))
-        self.botao_tudo = QPushButton(tr("Marcar tudo"))
-        self.botao_tudo.setToolTip(tr("Converte de novo todos os PDFs (demorado)"))
-        self.botao_tudo.clicked.connect(lambda: self._marcar("tudo"))
-        self.botao_nada = QPushButton(tr("Desmarcar tudo"))
-        self.botao_nada.clicked.connect(lambda: self._marcar("nada"))
-        self.so_alteradas = QCheckBox(tr("Mostrar só o que mudou"))
-        self.so_alteradas.setChecked(self.config.value("compilador/so_alteradas", False, type=bool))
-        self.so_alteradas.toggled.connect(lambda _l: self._filtrar())
-        self.botao_relatorio = QPushButton(tr("Salvar relatório..."))
-        self.botao_relatorio.setToolTip(tr("Grava a verificação num .csv (abre no Excel)"))
-        self.botao_relatorio.clicked.connect(self._salvar_relatorio)
-        for widget in (self.botao_verificar, self.botao_alteradas, self.botao_tudo, self.botao_nada):
-            acoes.addWidget(widget)
-        acoes.addWidget(self.so_alteradas)
-        acoes.addStretch()
-        acoes.addWidget(self.botao_relatorio)
-        coluna.addLayout(acoes)
-
-        self.lista = QTreeWidget()
-        self.lista.setHeaderLabels([tr("Pasta / PDF"), tr("Arquivo .md"), tr("PDFs"), tr("Situação")])
-        self.lista.setRootIsDecorated(True)
-        self.lista.itemChanged.connect(self._item_mudou)
-        self.lista.header().setSectionResizeMode(COLUNA_NOME, QHeaderView.ResizeMode.Stretch)
-        self.lista.header().setSectionResizeMode(COLUNA_ARQUIVO, QHeaderView.ResizeMode.ResizeToContents)
-        self.lista.header().setSectionResizeMode(COLUNA_PDFS, QHeaderView.ResizeMode.ResizeToContents)
-        self.lista.header().setSectionResizeMode(COLUNA_SITUACAO, QHeaderView.ResizeMode.Interactive)
-        self.lista.header().resizeSection(COLUNA_SITUACAO, 330)
-        coluna.addWidget(self.lista, 3)
-        coluna.addWidget(_explicacao(
-            tr("Marque o que converter. Já vêm marcados os PDFs que mudaram desde a última compilação (novos, com revisão nova, modificados ou apagados da pasta). Cada .md é gravado por cima do anterior; os PDFs sem mudança entram com a conversão guardada, sem converter de novo. O que foi compilado e quando fica em \"Registro do Compilador.csv\", na pasta dos .md.")))
 
         opcoes = QGroupBox(tr("O que entra em cada .md"))
         caixa = QVBoxLayout(opcoes)
@@ -341,6 +321,45 @@ class JanelaCompilador(QMainWindow):
         for caixa_marcar in (self.descrever, self.escaneadas, self.formulas, self.titulos):
             caixa_marcar.toggled.connect(lambda _ligado: self.atualizar_lista())  # outra opção: converte de novo
 
+        acoes = QHBoxLayout()
+        self.botao_verificar = QPushButton(tr("Verificar alterações"))
+        self.botao_verificar.setToolTip(tr("Compara a pasta com o que já foi compilado (não converte nada)"))
+        self.botao_verificar.clicked.connect(lambda: self.atualizar_lista(anunciar=True))
+        self.botao_alteradas = QPushButton(tr("Marcar as alteradas"))
+        self.botao_alteradas.clicked.connect(lambda: self._marcar("alteradas"))
+        self.botao_tudo = QPushButton(tr("Marcar tudo"))
+        self.botao_tudo.setToolTip(tr("Converte de novo todos os PDFs (demorado)"))
+        self.botao_tudo.clicked.connect(lambda: self._marcar("tudo"))
+        self.botao_nada = QPushButton(tr("Desmarcar tudo"))
+        self.botao_nada.clicked.connect(lambda: self._marcar("nada"))
+        self.so_alteradas = QCheckBox(tr("Mostrar só o que mudou"))
+        self.so_alteradas.setChecked(self.config.value("compilador/so_alteradas", False, type=bool))
+        self.so_alteradas.toggled.connect(lambda _l: self._filtrar())
+        self.botao_relatorio = QPushButton(tr("Salvar relatório..."))
+        self.botao_relatorio.setToolTip(tr("Grava a verificação num .csv (abre no Excel)"))
+        self.botao_relatorio.clicked.connect(self._salvar_relatorio)
+        for widget in (self.botao_verificar, self.botao_alteradas, self.botao_tudo, self.botao_nada):
+            acoes.addWidget(widget)
+        acoes.addWidget(self.so_alteradas)
+        acoes.addStretch()
+        acoes.addWidget(self.botao_relatorio)
+        coluna.addLayout(acoes)
+
+        self.lista = QTreeWidget()
+        self.lista.setHeaderLabels([tr("Pasta / PDF"), tr("Arquivo .md"), tr("PDFs"), tr("Situação")])
+        self.lista.setRootIsDecorated(True)
+        self.lista.itemChanged.connect(self._item_mudou)
+        self.lista.header().setSectionResizeMode(COLUNA_NOME, QHeaderView.ResizeMode.Stretch)
+        self.lista.header().setSectionResizeMode(COLUNA_ARQUIVO, QHeaderView.ResizeMode.ResizeToContents)
+        self.lista.header().setSectionResizeMode(COLUNA_PDFS, QHeaderView.ResizeMode.ResizeToContents)
+        self.lista.header().setSectionResizeMode(COLUNA_SITUACAO, QHeaderView.ResizeMode.Interactive)
+        self.lista.header().resizeSection(COLUNA_SITUACAO, 380)
+        self.lista.setMinimumHeight(320)
+        coluna.addWidget(self.lista, 1)  # fica com toda a altura que sobra
+        coluna.addWidget(_explicacao(
+            tr("Marque o que converter. Já vêm marcados os PDFs que mudaram desde a última compilação (novos, com revisão nova, modificados ou apagados da pasta). Cada .md é gravado por cima do anterior; os PDFs sem mudança entram com a conversão guardada, sem converter de novo. O que foi compilado e quando fica em \"Registro do Compilador.csv\", na pasta dos .md.")))
+
+
         self.andamento = QProgressBar()
         self.andamento.setFormat(tr("%v de %m PDFs"))
         self.detalhe = QLabel(" ")
@@ -350,7 +369,9 @@ class JanelaCompilador(QMainWindow):
         self.registro = QPlainTextEdit()
         self.registro.setReadOnly(True)
         self.registro.setMaximumBlockCount(5000)
-        coluna.addWidget(self.registro, 1)
+        self.registro.setFixedHeight(110)  # o espaço vai para a lista; o registro rola
+        self.registro.setPlaceholderText(tr("O andamento da compilação aparece aqui."))
+        coluna.addWidget(self.registro)
 
         botoes = QHBoxLayout()
         self.botao_abrir = QPushButton(tr("Abrir a pasta dos .md"))
@@ -370,7 +391,26 @@ class JanelaCompilador(QMainWindow):
         botoes.addWidget(self.botao_compilar)
         coluna.addLayout(botoes)
         self.setCentralWidget(central)
+        geometria = self.config.value("compilador/geometria")
+        if geometria is not None:
+            self.restoreGeometry(geometria)
         QTimer.singleShot(0, self.atualizar_lista)
+
+    def _tamanho_inicial(self) -> None:
+        """Grande o bastante para a lista de PDFs (até 1400 x 1000), sem passar da tela."""
+        tela = QApplication.primaryScreen()
+        largura, altura = 1400, 1000
+        if tela is not None:
+            area = tela.availableGeometry()
+            largura, altura = min(largura, int(area.width() * 0.92)), min(altura, int(area.height() * 0.92))
+        self.resize(largura, altura)
+
+    @property
+    def por_arquivo(self) -> bool:
+        return self.modo.currentIndex() == 1
+
+    def _maximo_separar(self) -> int:
+        return compilador.NIVEIS_MAXIMOS if self.por_arquivo else self.niveis.value()
 
     # ------------------------------------------------------------------- recursos
     def _conferir_recursos(self) -> None:
@@ -395,6 +435,12 @@ class JanelaCompilador(QMainWindow):
             1: tr("cada subpasta da pasta escolhida vira um .md, com os PDFs dela e das pastas de dentro (ex.: ADM 1 → ADM 1.md)."),
             2: tr("cada subpasta das subpastas vira um .md (ex.: ADM 1 › Cadastros → Cadastros.md). PDFs soltos direto em ADM 1 vão para ADM 1.md."),
         }
+        self.rotulo_niveis.setVisible(not self.por_arquivo)
+        self.niveis.setVisible(not self.por_arquivo)
+        self.explica_niveis.setVisible(not self.por_arquivo)
+        self.explica_modo.setText(
+            tr("cada PDF da pasta escolhida e das subpastas vira um .md com o nome dele (ex.: IT-001 REV 3.pdf → IT-001 REV 3.md).")
+            if self.por_arquivo else "")
         n = self.niveis.value()
         self.explica_niveis.setText(exemplos.get(n, tr("cada pasta no {n}º nível de subpastas vira um .md, com o nome dela. PDFs soltos nos níveis acima vão para o .md da pasta onde estão.").format(n=n)))
         k = self.separar.value()
@@ -419,6 +465,7 @@ class JanelaCompilador(QMainWindow):
             limite_mb=self.limite_mb.value() if self.dividir_mb.isChecked() else 0.0,
             niveis=self.niveis.value(),
             separar=self.separar.value(),
+            por_arquivo=self.por_arquivo,
             descrever_imagens=self.descrever.isChecked(),
             ler_escaneadas=self.escaneadas.isChecked(),
             transcrever_formulas=self.formulas.isChecked() and self.formulas.isEnabled(),
@@ -466,7 +513,8 @@ class JanelaCompilador(QMainWindow):
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
             self.grupos = compilador.listar_grupos(Path(origem), Path(destino) if destino else None,
-                                                   niveis=self.niveis.value(), separar=self.separar.value())
+                                                   niveis=self.niveis.value(), separar=self.separar.value(),
+                                                   por_arquivo=self.por_arquivo)
             opcoes = self.opcoes()
             from leitor.ocr import ia
 
@@ -513,7 +561,7 @@ class JanelaCompilador(QMainWindow):
             if partes > 1:  # hoje está dividido em partes
                 arquivo = (f"{mostrar_caminho(compilador.nome_da_parte(g.chave, 1, partes))} ... "
                            f"{compilador.nome_da_parte('', partes, partes)}")
-            pai = QTreeWidgetItem([g.descricao.replace("/", " › "), arquivo, str(len(g.pdfs)), ""])
+            pai = QTreeWidgetItem([g.rotulo.replace("/", " › "), arquivo, str(len(g.pdfs)), ""])
             pai.setData(COLUNA_NOME, Qt.ItemDataRole.UserRole, g.chave)
             pai.setTextAlignment(COLUNA_PDFS, Qt.AlignmentFlag.AlignRight)
             pai.setFlags(pai.flags() | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsAutoTristate)
@@ -683,6 +731,8 @@ class JanelaCompilador(QMainWindow):
         self.config.setValue("compilador/destino", self.destino.text().strip())
         self.config.setValue("compilador/niveis", self.niveis.value())
         self.config.setValue("compilador/separar", self.separar.value())
+        self.config.setValue("compilador/por_arquivo", self.por_arquivo)
+        self.config.setValue("compilador/geometria", self.saveGeometry())
         self.config.setValue("compilador/so_alteradas", self.so_alteradas.isChecked())
         self.config.setValue("compilador/dividir_palavras", self.dividir_palavras.isChecked())
         self.config.setValue("compilador/limite_palavras", self.limite_palavras.value())
@@ -749,7 +799,7 @@ class JanelaCompilador(QMainWindow):
             self.detalhe.setText(tr("Cancelando (termina o PDF da vez)..."))
 
     def _trancar(self, rodando: bool) -> None:
-        for widget in (self.origem, self.destino, self.niveis, self.separar, self.descrever, self.escaneadas, self.formulas,
+        for widget in (self.origem, self.destino, self.modo, self.niveis, self.separar, self.descrever, self.escaneadas, self.formulas,
                        self.titulos, self.botao_compilar, self.botao_verificar, self.botao_alteradas, self.botao_tudo,
                        self.botao_nada, self.lista, self.dividir_palavras, self.dividir_mb):
             widget.setEnabled(not rodando)
