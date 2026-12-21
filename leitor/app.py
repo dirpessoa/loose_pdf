@@ -86,6 +86,22 @@ def _erro_inesperado(tipo, valor, rastro) -> None:
         pass
 
 
+def arquivos_pedidos(argumentos: list[str]) -> list[str]:
+    """Os arquivos que vieram na linha de comando (duplo clique num PDF, "Abrir com").
+
+    Fica só o que é arquivo de verdade: pelo pacote da loja o Windows pode repetir os parâmetros do
+    aplicativo ("-B -m leitor") antes do caminho, e "leitor" não é um PDF."""
+    arquivos = []
+    for argumento in argumentos:
+        if argumento.startswith("-"):
+            continue
+        if os.path.isfile(argumento):
+            arquivos.append(argumento)
+        else:
+            log.info("Argumento ignorado (não é um arquivo): %s", argumento)
+    return arquivos
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv if argv is None else argv
     registro.configurar()
@@ -100,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
 
     idioma.iniciar(app)  # antes de carregar as janelas: os textos delas saem no idioma escolhido
     diagnostico = "--diagnostico" in argv
-    arquivos = [a for a in argv[1:] if not a.startswith("-")]
+    arquivos = arquivos_pedidos(argv[1:])
 
     try:
         from leitor import instancia

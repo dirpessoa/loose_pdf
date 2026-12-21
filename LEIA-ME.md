@@ -682,3 +682,5 @@ código e as licenças de terceiros; o Compilador ganhou o botão **Sobre**. Vej
 Versão 0.12: **Ajuda > Guia rápido (F1)** com as tarefas principais; boas-vindas na tela inicial na primeira
 vez; em "Abrir recente", arquivos com o mesmo nome mostram também a pasta.
 Versão 0.13: **pacote da Microsoft Store** (`gerar_msix.bat`). Veja "Pacote da Microsoft Store (MSIX)".
+Versão 0.13.1: no pacote da loja, o **duplo clique num PDF** (e o "Abrir com") abre o arquivo; antes abria
+só o programa, vazio.

@@ -12,6 +12,7 @@ MSIX = RAIZ / "empacotar" / "msix"
 NS = {
     "m": "http://schemas.microsoft.com/appx/manifest/foundation/windows10",
     "uap": "http://schemas.microsoft.com/appx/manifest/uap/windows10",
+    "uap3": "http://schemas.microsoft.com/appx/manifest/uap/windows10/3",
     "uap10": "http://schemas.microsoft.com/appx/manifest/uap/windows10/10",
 }
 
@@ -42,8 +43,24 @@ def test_dois_aplicativos_com_o_python_do_pacote():
 
 
 def test_abrir_com_pdf():
-    tipos = _manifesto().findall(".//uap:FileTypeAssociation/uap:SupportedFileTypes/uap:FileType", NS)
+    associacoes = _manifesto().findall(".//uap3:FileTypeAssociation", NS)
+    assert len(associacoes) == 1
+    tipos = associacoes[0].findall("uap:SupportedFileTypes/uap:FileType", NS)
     assert [t.text for t in tipos] == [".pdf"]
+    # sem o "%1" o Windows abre o programa sem dizer qual arquivo
+    assert associacoes[0].get("Parameters") == '-B -m leitor "%1"'
+
+
+def test_so_arquivos_de_verdade_viram_pedidos(tmp_path):
+    from leitor.app import arquivos_pedidos
+
+    pdf = tmp_path / "relatório final.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    # do jeito que o Windows pode montar: parâmetros do aplicativo repetidos antes do caminho
+    assert arquivos_pedidos(["-B", "-m", "leitor", str(pdf)]) == [str(pdf)]
+    assert arquivos_pedidos([str(pdf)]) == [str(pdf)]
+    assert arquivos_pedidos(["--diagnostico"]) == []
+    assert arquivos_pedidos([str(tmp_path / "nao_existe.pdf")]) == []
 
 
 def test_icones_do_manifesto_existem_no_tamanho_certo():
