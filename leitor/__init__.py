@@ -7,7 +7,7 @@ IDENTIFICADOR = "LoosePDF"
 # Até a versão 0.5 o programa se chamava Super PDFReader: as preferências são trazidas desse nome
 # na primeira vez (leitor/app.py) e o instalador leva a pasta de dados para o nome novo.
 IDENTIFICADOR_ANTIGO = "SuperPDFReader"
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 
 # Direitos autorais e licença (o texto inteiro está no arquivo LICENSE, na pasta do programa).
 AUTOR = "Diego Pessoa"

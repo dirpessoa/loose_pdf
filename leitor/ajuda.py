@@ -1,4 +1,5 @@
 """Guia rápido (Ajuda > Guia rápido, F1): as tarefas principais em poucas linhas, em português ou inglês.
+O Compilador tem o guia dele (botão Guia, F1, na janela do Compilador).
 
 O manual completo é o LEIA-ME.md, na pasta do programa. Aqui fica só o caminho de cada tarefa nos menus.
 O texto não tem links: o programa não abre páginas da internet."""
@@ -58,6 +59,7 @@ def secoes() -> list[tuple[str, list[str]]]:
         (tr("Compilador"), [
             tr("Programa à parte (atalho \"{NOME} - Compilador\"): junta os PDFs de cada pasta em arquivos "
                ".md, ou faz um .md para cada PDF, por exemplo para o NotebookLM.").format(NOME=NOME),
+            tr("O Compilador tem o guia dele: botão Guia (F1), na janela do Compilador."),
             tr("Guarda o que já foi feito: na próxima vez, converte só os PDFs novos ou alterados."),
         ]),
     ]
@@ -75,15 +77,90 @@ def html_do_guia() -> str:
     return "".join(partes)
 
 
+def secoes_do_compilador() -> list[tuple[str, list[str]]]:
+    """(título, itens) do guia do Compilador, já no idioma da tela."""
+    return [
+        (tr("Começar"), [
+            tr("Em \"Pasta com as subpastas de PDFs\", escolha a pasta dos documentos. Em \"Pasta onde gravar "
+               "os .md\", escolha outra pasta, de preferência vazia."),
+            tr("Em \"Como gerar os .md\", escolha um .md por subpasta (junta os PDFs de cada pasta) ou um .md "
+               "para cada PDF."),
+            tr("Confira a lista: cada linha em negrito é um .md; dentro dela ficam os PDFs que entram nele."),
+            tr("Clique em Compilar. Na primeira vez todos os PDFs são convertidos, o que pode demorar."),
+            tr("No NotebookLM, suba só os arquivos .md. Cada .md vira uma fonte."),
+        ]),
+        (tr("Um .md por subpasta"), [
+            tr("\"Um .md por subpasta do nível\": no nível 1, cada subpasta da pasta escolhida vira um .md, com "
+               "tudo o que está dentro dela; no nível 2, cada subpasta das subpastas; e assim por diante."),
+            tr("PDFs soltos acima do nível vão para o .md da pasta onde estão."),
+            tr("Pastas com o mesmo nome ganham o caminho no nome do .md (ex.: ADM 1 - Cadastros.md)."),
+        ]),
+        (tr("Um .md para cada PDF"), [
+            tr("Cada PDF da pasta e de todas as subpastas vira um .md com o mesmo nome "
+               "(ex.: IT-001 REV 3.pdf → IT-001 REV 3.md)."),
+            tr("PDFs com o mesmo nome em pastas diferentes ganham o caminho no nome do .md."),
+            tr("Quando um PDF sai da pasta ou ganha uma revisão nova, o .md antigo dele sobra; no fim da "
+               "compilação, o Compilador pergunta se pode apagá-lo."),
+        ]),
+        (tr("Organizar os .md em pastas"), [
+            tr("\"Separar em pastas pelo nível\": \"não\" grava todos os .md juntos; 1 cria uma pasta para cada "
+               "subpasta da pasta escolhida; 2 ou mais repete as subpastas até esse nível."),
+            tr("Bom para fazer um caderno do NotebookLM para cada pasta."),
+        ]),
+        (tr("O que entra em cada .md"), [
+            tr("Marque o que quiser: descrever as imagens, ler com o OCR as páginas escaneadas, transcrever as "
+               "fórmulas (mais lento) e reconhecer os títulos dos PDFs sem marcadores."),
+            tr("\"Dividir o .md quando passar de\": acima do limite de palavras ou de MB, o .md é dividido em "
+               "partes (_parte1, _parte2...), cada uma abaixo do limite. O NotebookLM aceita cerca de 500 mil "
+               "palavras por fonte."),
+        ]),
+        (tr("Atualizar depois (só o que mudou)"), [
+            tr("Verificar alterações: compara a pasta com o que já foi compilado, sem converter nada."),
+            tr("A coluna Situação mostra cada PDF: novo, revisado (mudou o número da REV), modificado (mesmo "
+               "nome, conteúdo diferente), apagado da pasta ou mudado de lugar."),
+            tr("O que mudou já vem marcado. Desmarque o que quiser deixar para depois; \"Marcar tudo\" converte "
+               "tudo de novo (demorado); \"Mostrar só o que mudou\" esconde o resto."),
+            tr("Compilar converte só os PDFs marcados; os outros entram no .md com a conversão guardada."),
+        ]),
+        (tr("Relatórios"), [
+            tr("Salvar relatório...: grava a verificação num .csv que abre no Excel."),
+            tr("O arquivo \"{REGISTRO}\", na pasta dos .md, guarda o histórico: quando cada PDF foi compilado, a "
+               "revisão e o que aconteceu.").format(REGISTRO=tr("Registro do Compilador.csv")),
+        ]),
+        (tr("Bom saber"), [
+            tr("Mudar o modo, o nível, a separação em pastas ou o limite não converte nada de novo: os .md são "
+               "montados com as conversões guardadas."),
+            tr("PDFs com senha ou estragados ficam de fora; a janela avisa quais e por quê."),
+            tr("Cancelar termina o PDF da vez; os .md que já ficaram prontos continuam gravados."),
+            tr("Na pasta dos .md ficam também a pasta oculta .loose_compilador e o arquivo .loose_compilador.json. "
+               "Não suba os dois para o NotebookLM e não os apague: sem eles, a próxima compilação converte tudo "
+               "de novo."),
+        ]),
+    ]
+
+
+def html_do_guia_do_compilador() -> str:
+    partes = [f"<h2>{escape(tr('Guia do Compilador'))}</h2>",
+              f"<p>{escape(tr('O Compilador converte os PDFs de uma pasta em arquivos Markdown (.md), prontos para '
+                              'o NotebookLM. Tudo funciona sem internet: nenhum arquivo sai do seu computador.'))}</p>"]
+    for titulo, itens in secoes_do_compilador():
+        partes.append(f"<h3>{escape(titulo)}</h3><ul>")
+        partes += [f"<li>{escape(item)}</li>" for item in itens]
+        partes.append("</ul>")
+    partes.append(f"<p><i>{escape(tr('Manual completo: o arquivo LEIA-ME.md, na pasta do programa '
+                                     '(seção sobre o Compilador).'))}</i></p>")
+    return "".join(partes)
+
+
 class DialogoGuia(QDialog):
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None, titulo: str | None = None, html: str | None = None):
         super().__init__(parent)
-        self.setWindowTitle(tr("Guia rápido"))
-        self.resize(620, 640)
+        self.setWindowTitle(titulo or tr("Guia rápido"))
+        self.resize(660, 700)
         texto = QTextBrowser()
         texto.setOpenLinks(False)
         texto.setOpenExternalLinks(False)
-        texto.setHtml(html_do_guia())
+        texto.setHtml(html or html_do_guia())
         botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         botoes.rejected.connect(self.reject)
         coluna = QVBoxLayout(self)

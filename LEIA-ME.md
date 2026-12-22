@@ -283,6 +283,9 @@ Um segundo programa, que vem junto: **Loose PDF - Compilador** (no menu Iniciar,
 pasta). Ele junta os PDFs de cada subpasta num arquivo Markdown (.md), pronto para subir no NotebookLM
 (cada .md vira uma fonte).
 
+**Guia do Compilador:** botão **Guia (F1)** na janela do Compilador, com o passo a passo resumido (abre
+sozinho na primeira vez).
+
 1. Escolha a **pasta com as subpastas** (ex.: "Corporativo Desktop") e a **pasta onde gravar os .md**.
 2. Em **"Como gerar os .md"**, escolha:
    - **Um .md por subpasta:** junta os PDFs de cada pasta (veja o nível abaixo).
@@ -696,3 +699,4 @@ Versão 0.14: o Compilador pode fazer **um .md para cada PDF** ("Como gerar os .
 bem maior (as opções foram para cima dela, a janela abre maior e lembra o tamanho). Quando a placa de vídeo
 falha no meio do OCR (por exemplo, sem memória), o OCR passa para o processador sem erro; e o teste do
 gerar_pacote não reprova mais o pacote só porque a placa falhou.
+Versão 0.15: **Guia do Compilador** (botão Guia, F1), com o passo a passo de cada opção.

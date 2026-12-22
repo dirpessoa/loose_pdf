@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QSettings, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTreeWidget,
@@ -382,9 +382,14 @@ class JanelaCompilador(QMainWindow):
         self.botao_cancelar = QPushButton(tr("Cancelar"))
         self.botao_cancelar.setEnabled(False)
         self.botao_cancelar.clicked.connect(self.cancelar)
+        self.botao_guia = QPushButton(tr("Guia (F1)"))
+        self.botao_guia.setToolTip(tr("Como usar o Compilador, passo a passo"))
+        self.botao_guia.clicked.connect(self._guia)
+        QShortcut(QKeySequence(Qt.Key.Key_F1), self, activated=self._guia)
         self.botao_sobre = QPushButton(tr("Sobre"))
         self.botao_sobre.clicked.connect(self._sobre)
         botoes.addWidget(self.botao_abrir)
+        botoes.addWidget(self.botao_guia)
         botoes.addWidget(self.botao_sobre)
         botoes.addStretch()
         botoes.addWidget(self.botao_cancelar)
@@ -395,6 +400,10 @@ class JanelaCompilador(QMainWindow):
         if geometria is not None:
             self.restoreGeometry(geometria)
         QTimer.singleShot(0, self.atualizar_lista)
+        if not self.config.value("compilador/guia_visto", False, type=bool):
+            # na primeira abertura, o guia aparece sozinho (depois, só pelo botão ou pelo F1)
+            self.config.setValue("compilador/guia_visto", True)
+            QTimer.singleShot(300, self._guia)
 
     def _tamanho_inicial(self) -> None:
         """Grande o bastante para a lista de PDFs (até 1400 x 1000), sem passar da tela."""
@@ -484,6 +493,16 @@ class JanelaCompilador(QMainWindow):
         if pasta:
             self.destino.setText(os.path.normpath(pasta))
             self.atualizar_lista()
+
+    def _guia(self) -> None:
+        from leitor.ajuda import DialogoGuia, html_do_guia_do_compilador
+
+        # sem travar a janela: dá para ler o guia e mexer no Compilador ao mesmo tempo
+        if getattr(self, "_janela_guia", None) is None:
+            self._janela_guia = DialogoGuia(self, tr("Guia do Compilador"), html_do_guia_do_compilador())
+        self._janela_guia.show()
+        self._janela_guia.raise_()
+        self._janela_guia.activateWindow()
 
     def _sobre(self) -> None:
         from leitor.sobre import DialogoSobre
