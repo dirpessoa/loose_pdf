@@ -100,6 +100,21 @@ def main(argumentos: list[str] | None = None) -> int:
         return 4
 
     usar_placa = False
+    try:
+        usar_placa = _testar_placa(MotorOCR, placa_disponivel, pagina, texto_cpu, tempo_cpu)
+    except Exception as erro:  # noqa: BLE001 - a placa é opcional: o OCR já funcionou no processador
+        print(f"A placa de vídeo falhou no teste ({type(erro).__name__}: {erro}): o OCR vai usar o processador.")
+    if gravar:
+        _gravar_escolha(usar_placa)
+    else:
+        print("(só teste: a opção do menu OCR não foi mudada)")
+    print("OCR OK")
+    return 0
+
+
+def _testar_placa(MotorOCR, placa_disponivel, pagina, texto_cpu: str, tempo_cpu: float) -> bool:
+    """Lê a página de teste na placa de vídeo; True se ela deve ser usada."""
+    usar_placa = False
     if placa_disponivel():
         placa = MotorOCR(usar_placa=True)
         if placa.na_placa:
@@ -119,12 +134,7 @@ def main(argumentos: list[str] | None = None) -> int:
             print(f"A placa de vídeo não ativou: o OCR vai usar o processador. {placa.aviso_dispositivo}")
     else:
         print("Sem suporte à placa de vídeo neste computador: o OCR vai usar o processador.")
-    if gravar:
-        _gravar_escolha(usar_placa)
-    else:
-        print("(só teste: a opção do menu OCR não foi mudada)")
-    print("OCR OK")
-    return 0
+    return usar_placa
 
 
 if __name__ == "__main__":

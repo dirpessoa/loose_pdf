@@ -693,4 +693,6 @@ Versão 0.13: **pacote da Microsoft Store** (`gerar_msix.bat`). Veja "Pacote da 
 Versão 0.13.1: no pacote da loja, o **duplo clique num PDF** (e o "Abrir com") abre o arquivo; antes abria
 só o programa, vazio.
 Versão 0.14: o Compilador pode fazer **um .md para cada PDF** ("Como gerar os .md"); a lista dos PDFs ficou
-bem maior (as opções foram para cima dela, a janela abre maior e lembra o tamanho).
+bem maior (as opções foram para cima dela, a janela abre maior e lembra o tamanho). Quando a placa de vídeo
+falha no meio do OCR (por exemplo, sem memória), o OCR passa para o processador sem erro; e o teste do
+gerar_pacote não reprova mais o pacote só porque a placa falhou.

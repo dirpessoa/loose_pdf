@@ -14,10 +14,12 @@ motor volta sozinho para o processador.
 """
 from __future__ import annotations
 
+import gc
 import logging
 import math
 import os
 import time
+import traceback
 from typing import Callable, Optional
 
 import numpy as np
@@ -172,12 +174,18 @@ class MotorOCR:
         except Exception:
             if not self.na_placa:
                 raise
-            log.exception("Falha na placa de vídeo; o OCR continua no processador")
-            self.na_placa = False
-            self.aviso_dispositivo = tr("A placa de vídeo falhou durante a leitura; o OCR passou para o processador.")
-            self._criar_sessoes(None)
-            sessao = self._det if qual == "det" else self._rec
-            return sessao.run(None, {"x": tensor})[0]
+            # o texto do erro, e não o erro: um registro que guardasse o erro seguraria as sessões da placa
+            log.error("Falha na placa de vídeo; o OCR continua no processador\n%s", traceback.format_exc())
+        # Fora do except: o erro (e o que ele segura) já foi solto. As sessões da placa saem da memória antes de
+        # abrir as do processador; com a memória cheia (o "bad allocation" da placa), abrir as duas juntas falha.
+        self.na_placa = False
+        self.aviso_dispositivo = tr("A placa de vídeo falhou durante a leitura; o OCR passou para o processador.")
+        sessao = None
+        self._det = self._rec = None
+        gc.collect()
+        self._criar_sessoes(None)
+        sessao = self._det if qual == "det" else self._rec
+        return sessao.run(None, {"x": tensor})[0]
 
     # ------------------------------------------------------------ básicos
 

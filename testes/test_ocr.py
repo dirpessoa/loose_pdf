@@ -7,9 +7,11 @@ levam alguns segundos cada. Rodam sem janela.
 from __future__ import annotations
 
 import shutil
+import weakref
 
 import numpy as np
 import pymupdf
+
 import pytest
 
 from leitor.documento import Documento
@@ -340,6 +342,7 @@ def test_placa_que_falha_no_meio_da_leitura_passa_para_o_processador(monkeypatch
 
     SessaoReal = motor_mod.ort.InferenceSession
     criadas = []
+    da_placa = []  # referências fracas: as sessões da placa têm de sair da memória antes das do processador
 
     class SessaoPlacaFalsa:
         """Funciona no aquecimento e quebra na primeira leitura de verdade."""
@@ -347,6 +350,7 @@ def test_placa_que_falha_no_meio_da_leitura_passa_para_o_processador(monkeypatch
         def __init__(self, modelo, opcoes, providers):
             self._real = SessaoReal(modelo, opcoes, providers=["CPUExecutionProvider"])
             self._vezes = 0
+            da_placa.append(weakref.ref(self))
 
         def get_providers(self):
             return [motor_mod.PROVEDOR_PLACA, "CPUExecutionProvider"]
@@ -363,6 +367,7 @@ def test_placa_que_falha_no_meio_da_leitura_passa_para_o_processador(monkeypatch
         if usa_placa:
             assert opcoes.enable_mem_pattern is False  # exigência do DirectML
             return SessaoPlacaFalsa(modelo, opcoes, providers)
+        assert all(r() is None for r in da_placa)  # a memória da placa já foi solta
         return SessaoReal(modelo, opcoes, providers=providers)
 
     monkeypatch.setattr(motor_mod, "placa_disponivel", lambda: True)
@@ -434,3 +439,24 @@ def test_destaque_so_numa_parte_da_faixa():
     md = interpretar(r, marcar_duvidas=False).markdown()
     assert "Salvar *(em destaque: vermelho)* — Cancelar" in md
     assert "**Nome:** Maria" in md and "Maria *(em destaque" not in md
+
+
+def test_verificar_nao_falha_quando_so_a_placa_quebra(monkeypatch, capsys):
+    """No gerar_pacote, uma placa sem memória ("bad allocation") não pode reprovar o OCR que funciona."""
+    if not modelos.disponiveis():
+        pytest.skip("modelos do OCR ausentes")
+    from leitor.ocr import motor as motor_mod
+    from leitor.ocr import verificar
+
+    MotorReal = motor_mod.MotorOCR
+
+    def motor(*args, usar_placa=False, **kwargs):
+        if usar_placa:
+            raise MemoryError("bad allocation")
+        return MotorReal(*args, usar_placa=False, **kwargs)
+
+    monkeypatch.setattr(motor_mod, "placa_disponivel", lambda: True)
+    monkeypatch.setattr(motor_mod, "MotorOCR", motor)
+    assert verificar.main([]) == 0
+    saida = capsys.readouterr().out
+    assert "A placa de vídeo falhou no teste (MemoryError: bad allocation)" in saida and "OCR OK" in saida
