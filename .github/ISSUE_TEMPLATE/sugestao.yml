@@ -1,0 +1,16 @@
+name: "Sugerir uma melhoria / Suggest an improvement"
+description: "Uma ideia para o Loose PDF ou o Compilador / An idea for Loose PDF or the Compiler"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: "Sua ideia / Your idea"
+      description: "O que o programa poderia fazer / What the program could do"
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: "Para que serve / What it is for"
+      description: "Em que situação ajudaria / In which situation it would help"

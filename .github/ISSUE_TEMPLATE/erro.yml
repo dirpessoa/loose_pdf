@@ -1,0 +1,36 @@
+name: "Relatar um erro / Report a bug"
+description: "Algo não funcionou como deveria / Something did not work as expected"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar! Não cole documentos confidenciais aqui: este relato é público.
+        Thanks for reporting! Do not paste confidential documents here: this report is public.
+  - type: textarea
+    id: fez
+    attributes:
+      label: "O que você fez / What you did"
+      description: "Os passos, um por linha / The steps, one per line"
+      placeholder: "1. Abri um PDF...\n2. Cliquei em..."
+    validations:
+      required: true
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: "O que aconteceu / What happened"
+      description: "A mensagem de erro, se apareceu uma / The error message, if there was one"
+    validations:
+      required: true
+  - type: textarea
+    id: esperava
+    attributes:
+      label: "O que você esperava / What you expected"
+  - type: textarea
+    id: informacoes
+    attributes:
+      label: "Informações técnicas / Technical information"
+      description: |
+        No programa: Ajuda > Relatar um problema ou sugerir melhoria > Copiar as informações técnicas. Confira antes: podem ter nomes de arquivos.
+        In the program: Help > Report a problem or suggest an improvement > Copy the technical information. Check it first: it may contain file names.
+      render: text

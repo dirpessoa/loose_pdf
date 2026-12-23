@@ -699,4 +699,8 @@ Versão 0.14: o Compilador pode fazer **um .md para cada PDF** ("Como gerar os .
 bem maior (as opções foram para cima dela, a janela abre maior e lembra o tamanho). Quando a placa de vídeo
 falha no meio do OCR (por exemplo, sem memória), o OCR passa para o processador sem erro; e o teste do
 gerar_pacote não reprova mais o pacote só porque a placa falhou.
-Versão 0.15: **Guia do Compilador** (botão Guia, F1), com o passo a passo de cada opção.
+Versão 0.15: **Guia do Compilador** (botão Guia, F1), com o passo a passo de cada opção. Os dois guias ficam
+dentro do programa e podem ser salvos em PDF ("Salvar como PDF..."). **Relatar um problema ou sugerir
+melhoria** (menu Ajuda e botão no Compilador): mostra o e-mail de suporte (loosepdf.support@gmail.com) e o
+endereço dos relatos no GitHub para copiar, e as informações técnicas (versão, Windows, últimas linhas do
+registro, sem o nome do usuário) para colar na mensagem. O programa não envia nada.

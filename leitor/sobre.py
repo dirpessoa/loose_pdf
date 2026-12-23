@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from leitor import ANO, AUTOR, CODIGO_FONTE, LICENCA, NOME, __version__
+from leitor import ANO, AUTOR, CODIGO_FONTE, EMAIL_SUPORTE, LICENCA, NOME, __version__
 from leitor.idioma import tr
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -76,6 +76,9 @@ class DialogoSobre(QDialog):
         codigo = QLabel(tr("Código-fonte (para copiar):") + f"<br><b>{CODIGO_FONTE}</b>")
         codigo.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         codigo.setTextFormat(Qt.TextFormat.RichText)
+        suporte = QLabel(tr("Erros e sugestões (e-mail):") + f"<br><b>{EMAIL_SUPORTE}</b>")
+        suporte.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        suporte.setTextFormat(Qt.TextFormat.RichText)
         terceiros = QLabel(tr("Usa PyMuPDF e MuPDF (AGPL), Qt e PySide6 (LGPL), ONNX Runtime (MIT), modelos "
                               "PP-OCRv6 (Apache 2.0) e multilingual-e5-small (MIT), e o dicionário VERO "
                               "(LGPL/GPL). As licenças de cada um estão no arquivo LICENCAS.txt."))
@@ -84,7 +87,7 @@ class DialogoSobre(QDialog):
         coluna = QVBoxLayout(self)
         # Tamanho fixo calculado pelo texto: os parágrafos quebram as linhas sem ficar cortados.
         coluna.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
-        for w in (cabecalho, descricao, direitos, licenca, codigo, terceiros):
+        for w in (cabecalho, descricao, direitos, licenca, codigo, suporte, terceiros):
             w.setWordWrap(True)
             w.setFixedWidth(560)
             coluna.addWidget(w)

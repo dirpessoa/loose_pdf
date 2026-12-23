@@ -1,16 +1,23 @@
 """Guia rápido (Ajuda > Guia rápido, F1): as tarefas principais em poucas linhas, em português ou inglês.
 O Compilador tem o guia dele (botão Guia, F1, na janela do Compilador).
 
-O manual completo é o LEIA-ME.md, na pasta do programa. Aqui fica só o caminho de cada tarefa nos menus.
+Os guias ficam dentro do programa (não dependem de arquivo nenhum) e podem ser salvos em PDF pelo botão
+"Salvar como PDF...". Aqui fica só o caminho de cada tarefa nos menus.
 O texto não tem links: o programa não abre páginas da internet."""
 
 from __future__ import annotations
 
 from html import escape
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout, QWidget
+from pathlib import Path
 
-from leitor import NOME
+from PySide6.QtCore import QMarginsF, QStandardPaths
+from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
+from PySide6.QtWidgets import (
+    QDialog, QDialogButtonBox, QFileDialog, QMessageBox, QTextBrowser, QVBoxLayout, QWidget,
+)
+
+from leitor import EMAIL_SUPORTE, NOME
 from leitor.idioma import tr
 
 
@@ -72,8 +79,9 @@ def html_do_guia() -> str:
         partes.append(f"<h3>{escape(titulo)}</h3><ul>")
         partes += [f"<li>{escape(item)}</li>" for item in itens]
         partes.append("</ul>")
-    partes.append(f"<p><i>{escape(tr('Manual completo: o arquivo LEIA-ME.md, na pasta do programa. '
-                                     'Atalhos: Ajuda > Atalhos do teclado.'))}</i></p>")
+    partes.append(f"<p><i>{escape(tr('Atalhos: Ajuda > Atalhos do teclado. Erros e sugestões: Ajuda > '
+                                     'Relatar um problema ou sugerir melhoria (e-mail {EMAIL}).').format(EMAIL=EMAIL_SUPORTE))}"
+                  "</i></p>")
     return "".join(partes)
 
 
@@ -147,22 +155,53 @@ def html_do_guia_do_compilador() -> str:
         partes.append(f"<h3>{escape(titulo)}</h3><ul>")
         partes += [f"<li>{escape(item)}</li>" for item in itens]
         partes.append("</ul>")
-    partes.append(f"<p><i>{escape(tr('Manual completo: o arquivo LEIA-ME.md, na pasta do programa '
-                                     '(seção sobre o Compilador).'))}</i></p>")
+    partes.append(f"<p><i>{escape(tr('Erros e sugestões: botão Relatar um problema (e-mail {EMAIL}).').format(EMAIL=EMAIL_SUPORTE))}"
+                  "</i></p>")
     return "".join(partes)
 
 
 class DialogoGuia(QDialog):
     def __init__(self, parent: QWidget | None = None, titulo: str | None = None, html: str | None = None):
         super().__init__(parent)
-        self.setWindowTitle(titulo or tr("Guia rápido"))
+        self.titulo = titulo or tr("Guia rápido")
+        self.html = html or html_do_guia()
+        self.setWindowTitle(self.titulo)
         self.resize(660, 700)
         texto = QTextBrowser()
         texto.setOpenLinks(False)
         texto.setOpenExternalLinks(False)
-        texto.setHtml(html or html_do_guia())
+        texto.setHtml(self.html)
         botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        salvar = botoes.addButton(tr("Salvar como PDF..."), QDialogButtonBox.ButtonRole.ActionRole)
+        salvar.clicked.connect(self._salvar_pdf)
         botoes.rejected.connect(self.reject)
         coluna = QVBoxLayout(self)
         coluna.addWidget(texto, 1)
         coluna.addWidget(botoes)
+
+    def _salvar_pdf(self) -> None:
+        pasta = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
+        destino, _ = QFileDialog.getSaveFileName(self, tr("Salvar como PDF..."),
+                                                 str(Path(pasta) / f"{self.titulo}.pdf"), "PDF (*.pdf)")
+        if not destino:
+            return
+        if not destino.lower().endswith(".pdf"):
+            destino += ".pdf"
+        try:
+            salvar_guia_em_pdf(self.html, Path(destino), self.titulo)
+        except OSError as erro:
+            QMessageBox.warning(self, self.titulo, tr("Não consegui salvar o PDF: {erro}").format(erro=erro))
+
+
+def salvar_guia_em_pdf(html: str, destino: Path, titulo: str = "") -> None:
+    """Grava o guia num PDF A4 (para guardar ou imprimir). Só escreve o arquivo escolhido."""
+    escritor = QPdfWriter(str(destino))
+    escritor.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), QPageLayout.Orientation.Portrait,
+                                       QMarginsF(18, 18, 18, 18), QPageLayout.Unit.Millimeter))
+    escritor.setTitle(titulo)
+    escritor.setCreator(NOME)
+    documento = QTextDocument()
+    documento.setHtml(html)
+    documento.print_(escritor)
+    if not destino.exists() or destino.stat().st_size == 0:
+        raise OSError(tr("o arquivo não foi criado"))

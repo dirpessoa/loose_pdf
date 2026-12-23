@@ -14,3 +14,7 @@ AUTOR = "Diego Pessoa"
 ANO = "2026"
 LICENCA = "AGPL-3.0-or-later"
 CODIGO_FONTE = "https://github.com/dirpessoa/loose_pdf"
+# Para relatar erros e sugerir melhorias (Ajuda > Relatar um problema): o programa só mostra os endereços,
+# não envia nada nem abre links.
+EMAIL_SUPORTE = "loosepdf.support@gmail.com"
+RELATOS = CODIGO_FONTE + "/issues"

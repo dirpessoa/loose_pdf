@@ -386,10 +386,14 @@ class JanelaCompilador(QMainWindow):
         self.botao_guia.setToolTip(tr("Como usar o Compilador, passo a passo"))
         self.botao_guia.clicked.connect(self._guia)
         QShortcut(QKeySequence(Qt.Key.Key_F1), self, activated=self._guia)
+        self.botao_contato = QPushButton(tr("Relatar um problema"))
+        self.botao_contato.setToolTip(tr("Relatar um problema ou sugerir melhoria"))
+        self.botao_contato.clicked.connect(self._contato)
         self.botao_sobre = QPushButton(tr("Sobre"))
         self.botao_sobre.clicked.connect(self._sobre)
         botoes.addWidget(self.botao_abrir)
         botoes.addWidget(self.botao_guia)
+        botoes.addWidget(self.botao_contato)
         botoes.addWidget(self.botao_sobre)
         botoes.addStretch()
         botoes.addWidget(self.botao_cancelar)
@@ -503,6 +507,11 @@ class JanelaCompilador(QMainWindow):
         self._janela_guia.show()
         self._janela_guia.raise_()
         self._janela_guia.activateWindow()
+
+    def _contato(self) -> None:
+        from leitor.contato import DialogoContato
+
+        DialogoContato(self).exec()
 
     def _sobre(self) -> None:
         from leitor.sobre import DialogoSobre

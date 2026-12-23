@@ -797,6 +797,7 @@ class Janela(QMainWindow):
                 acao.setStatusTip(acao.toolTip())
         self.a_guia = self._acao(tr("&Guia rápido"), self._mostrar_guia, "F1")
         self.a_atalhos = self._acao(tr("&Atalhos do teclado"), self._mostrar_atalhos)
+        self.a_contato = self._acao(tr("&Relatar um problema ou sugerir melhoria..."), self._contato)
         self.a_sobre = self._acao(tr("&Sobre o {NOME}").format(NOME=NOME), self._sobre)
 
         self.a_ocr_pagina = self._acao(
@@ -1049,6 +1050,7 @@ class Janela(QMainWindow):
         ajuda.addAction(self.a_atalhos)
         ajuda.addMenu(self._menu_idioma())
         ajuda.addSeparator()
+        ajuda.addAction(self.a_contato)
         ajuda.addAction(self.a_sobre)
 
     def _menu_idioma(self) -> QMenu:
@@ -3356,6 +3358,11 @@ class Janela(QMainWindow):
             tr("Atalhos do teclado"),
             tr("F1  guia rápido\n\nCtrl+O  abrir (cada documento abre numa aba)\nCtrl+S  salvar\nCtrl+Shift+S  salvar como\nCtrl+W  fechar o documento (a aba)\nCtrl+Tab / Ctrl+Shift+Tab  próxima aba / aba anterior\nClique com o botão do meio numa aba  fechar a aba\n\nCtrl+Z  desfazer\nCtrl+Y  refazer\nCtrl+C  copiar o texto selecionado\nCtrl+F  buscar\nCtrl+Shift+F  busca inteligente (variações, sinônimos e assunto)\nEnter / Shift+Enter  próximo / anterior na busca\nEsc  fechar a busca ou limpar a seleção\n\nCtrl + roda do mouse  zoom\nCtrl+0  ajustar à largura\nCtrl+1  tamanho real\nHome / End  primeira / última página\nF4  mostrar ou esconder o painel lateral\nF5  marcadores\nCtrl+B  novo marcador no ponto que está no alto da tela\nAlt+←  voltar ao ponto anterior (depois de seguir um link ou marcador)\nCtrl+P  imprimir\nCtrl+Shift+P  visualizar a impressão\nCtrl+Shift+N  modo noturno\nF11  tela cheia (Esc sai)\nF9  ler em voz alta / pausar / continuar\nShift+F9 ou Esc  parar a leitura\nF7  lista de anotações\n\nFormulários: clique num campo para preencher\nTab / Shift+Tab  próximo / anterior campo de texto\nEnter  confirma o campo (Ctrl+Enter nos de várias linhas)\nEsc  desiste do que digitou no campo\nCtrl+Shift+E  ir para o próximo campo vazio\n\nCtrl+Shift+L / Ctrl+Shift+R  girar à esquerda / direita\nDelete (nas miniaturas)  excluir as páginas escolhidas\n\nCtrl+Shift+O  ler o texto da página (OCR)\nF6  mostrar ou esconder o painel de texto reconhecido"),
         )
+
+    def _contato(self) -> None:
+        from leitor.contato import DialogoContato
+
+        DialogoContato(self).exec()
 
     def _sobre(self) -> None:
         from leitor.sobre import DialogoSobre

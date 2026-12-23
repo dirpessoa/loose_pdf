@@ -21,7 +21,7 @@ internet**.
   Tudo isso fica na pasta de dados do aplicativo e sai quando ele é desinstalado.
 - **Links dentro dos PDFs** para endereços da internet não são abertos pelo programa.
 
-Dúvidas: abra um chamado em https://github.com/dirpessoa/loose_pdf/issues.
+Dúvidas: escreva para loosepdf.support@gmail.com ou abra um chamado em https://github.com/dirpessoa/loose_pdf/issues.
 
 ---
 
@@ -45,4 +45,4 @@ internet**.
   All of this stays in the app's data folder and is removed when the app is uninstalled.
 - **Links inside PDFs** to internet addresses are not opened by the program.
 
-Questions: open an issue at https://github.com/dirpessoa/loose_pdf/issues.
+Questions: write to loosepdf.support@gmail.com or open an issue at https://github.com/dirpessoa/loose_pdf/issues.
